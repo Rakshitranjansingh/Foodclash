@@ -145,10 +145,10 @@
   .mapNode.current{ animation:pulse .55s infinite alternate; }
   .mapNode.locked{ background:radial-gradient(circle at 35% 30%,#e5e7eb,#9ca3af);
     border-color:#6b7280; box-shadow:0 6px 0 #6b7280; cursor:not-allowed; font-size:24px; }
-  .mapNode::before{ content:""; position:absolute; left:50%; top:-38px; width:6px; height:34px;
-    transform:translateX(-50%); background:repeating-linear-gradient(180deg,#e8a13c 0 7px,transparent 7px 14px);
-    border-radius:99px; }
-  .mapNode:first-child::before{ display:none; }
+  #mapPath{ position:relative; }
+  #curveSvg{ position:absolute; left:0; top:0; width:100%; pointer-events:none; z-index:0; }
+  .mapNode{ z-index:1; }
+  .stateHead{ position:relative; z-index:1; }
 
   .stateHead{ width:88%; margin:8px auto 30px; text-align:center; color:#fff; font-weight:900;
     font-size:21px; padding:12px 10px; border-radius:18px; border:3px solid rgba(0,0,0,.18);
@@ -720,12 +720,34 @@ function renderMap(){
     if(!locked) b.onclick=()=>{ S=freshState(); S.level=lvl; startLevel(); };
     path.appendChild(b);
   }
+  drawCurve();
   // scroll so the current level is in view
   requestAnimationFrame(()=>{
     const cur=path.querySelector(".current");
     if(cur) cur.scrollIntoView({block:"center"});
   });
 }
+function drawCurve(){
+  const path=$("mapPath");
+  path.querySelector("#curveSvg")?.remove();
+  const nodes=[...path.querySelectorAll(".mapNode")];
+  if (nodes.length<2) return;
+  const pr=path.getBoundingClientRect();
+  const pts=nodes.map(n=>{ const r=n.getBoundingClientRect();
+    return {x:r.left-pr.left+r.width/2, y:r.top-pr.top+r.height/2}; });
+  let d=`M ${pts[0].x} ${pts[0].y}`;
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1], b=pts[i], my=(a.y+b.y)/2;
+    d+=` C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`;   // smooth S-curve between nodes
+  }
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.id="curveSvg"; svg.setAttribute("height", path.scrollHeight);
+  svg.innerHTML=`<path d="${d}" fill="none" stroke="#ffffff" stroke-width="17" stroke-linecap="round" opacity="0.85"/>
+                 <path d="${d}" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"
+                       stroke-dasharray="1 16" />`;
+  path.prepend(svg);
+}
+window.addEventListener("resize",()=>{ if(!$("startScreen").classList.contains("hidden")) drawCurve(); });
 $("infoBtn").onclick=()=>$("rulesModal").classList.remove("hidden");
 $("rulesCloseBtn").onclick=()=>$("rulesModal").classList.add("hidden");
 $("rulesModal").addEventListener("click",e=>{ if(e.target.id==="rulesModal") $("rulesModal").classList.add("hidden"); });
