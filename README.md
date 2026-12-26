@@ -107,3 +107,10 @@ device. Sound can be muted from the start screen.
 Single-file HTML/CSS/JS (`index.html`) — no build step, no dependencies.
 Portrait-first, touch drag + tap, WebAudio sound effects, `localStorage`
 high score. Works offline once loaded.
+
+## Roadmap (agreed 2026-12-26)
+
+- Food set is **final** for now — no more new foods.
+- Future expansion = **new level packs with the same state names** but a
+  **different map background colour** per pack (e.g. Punjab again in a new
+  colour theme), reusing the existing foods at higher difficulty.
