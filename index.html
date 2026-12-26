@@ -46,13 +46,13 @@
 
   /* ---------- Play field ---------- */
   #field{ position:absolute; inset:0; }
-  .belt{ position:absolute; top:0; bottom:0; width:27%;
+  .belt{ position:absolute; top:0; bottom:0; width:29.5%;
          background:repeating-linear-gradient(180deg,#6b5138 0 34px,#5b4636 34px 68px);
          border-left:4px solid #8a6a48; border-right:4px solid #8a6a48; }
   .belt::after{ content:""; position:absolute; inset:0;
     background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 18%,transparent 82%,rgba(0,0,0,.28)); }
   #beltL{ left:0; } #beltR{ right:0; }
-  #counter{ position:absolute; top:27%; bottom:4%; left:29.5%; right:29.5%; z-index:5;
+  #counter{ position:absolute; top:27%; bottom:4%; left:31.5%; right:31.5%; z-index:5;
     background:linear-gradient(180deg,#fffaf0,#ffe9c4); border:3px solid #e8a13c; border-radius:20px;
     box-shadow:inset 0 0 0 4px #fff3da, 0 6px 18px rgba(140,70,0,.25);
     display:flex; flex-direction:column; padding:8px 6px; }
@@ -68,15 +68,15 @@
   @keyframes pop{ 40%{transform:scale(1.18)} }
 
   /* ---------- Trays ---------- */
-  .tray{ position:absolute; width:25%; z-index:10; transform:translateX(-50%);
+  .tray{ position:absolute; width:28%; z-index:10; transform:translateX(-50%);
     background:linear-gradient(180deg,var(--steel1),var(--steel2));
     border:3px solid #7e8b96; border-radius:16px; padding:5px 3px 6px; text-align:center;
     box-shadow:0 5px 10px rgba(0,0,0,.35), inset 0 2px 3px #fff; cursor:pointer; }
   .tray .needs{ display:flex; justify-content:center; gap:3px; flex-wrap:wrap; }
-  .need{ width:38px; height:44px; background:#fff8ec; border:2px dashed #c98a2e; border-radius:10px;
+  .need{ width:52px; height:62px; background:#fff8ec; border:2px dashed #c98a2e; border-radius:10px;
          display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .need .emo{ font-size:22px; line-height:1; }
-  .need .lbl{ font-size:8.5px; font-weight:800; }
+  .need .lbl{ font-size:10.5px; font-weight:800; line-height:1.1; }
   .need.done{ border:2px solid var(--green); background:#e2ffe2; }
   .tray .timer{ height:6px; margin:5px 4px 0; background:#ffffff88; border-radius:99px; overflow:hidden; }
   .tray .timerFill{ height:100%; background:var(--green); border-radius:99px; }
@@ -97,10 +97,10 @@
             animation:floatUp 1s forwards; text-shadow:0 2px 0 #fff; }
   @keyframes floatUp{ to{ transform:translateY(-64px); opacity:0; } }
   #banner{ position:absolute; top:21%; left:50%; transform:translate(-50%,-50%) scale(.8); z-index:45;
-           background:rgba(74,36,8,.92); color:#ffe9bd; font-weight:900; font-size:26px; text-align:center;
-           padding:10px 18px; border-radius:18px; opacity:0; pointer-events:none; transition:.25s; max-width:88%; }
+           background:rgba(74,36,8,.72); color:#ffe9bd; font-weight:900; font-size:19px; text-align:center;
+           padding:7px 14px; border-radius:15px; opacity:0; pointer-events:none; transition:.25s; max-width:70%; }
   #banner.show{ opacity:1; transform:translate(-50%,-50%) scale(1); }
-  #banner small{ display:block; font-size:15px; font-weight:700; color:#ffd98a; margin-top:4px; }
+  #banner small{ display:block; font-size:12.5px; font-weight:700; color:#ffd98a; margin-top:4px; }
 
   /* ---------- Screens ---------- */
   .screen{ position:absolute; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center;
@@ -199,7 +199,7 @@
     animation:pulse .5s infinite alternate; }
 
   .foodImg{ width:52px; height:52px; object-fit:cover; border-radius:12px; pointer-events:none; }
-  .need .foodImg{ width:34px; height:34px; border-radius:8px; }
+  .need .foodImg{ width:44px; height:40px; border-radius:8px; }
 </style>
 </head>
 <body>
@@ -370,20 +370,76 @@ const FOODS = [
   {id:"phirni",emo:"🍮", lbl:"Phirni"},
   {id:"paneerbhurji",emo:"🧀", lbl:"Paneer Bhurji"},
   {id:"gurwalechawal",emo:"🍚", lbl:"Gur Wale Chawal"},
+  {id:"puranpoli",emo:"🍽️", lbl:"Puran Poli"},
+  {id:"modak",emo:"🍽️", lbl:"Modak"},
+  {id:"solkadhi",emo:"🍽️", lbl:"Solkadhi"},
+  {id:"filtercoffee",emo:"🍽️", lbl:"Filter Coffee"},
+  {id:"meduvada",emo:"🍽️", lbl:"Medu Vada"},
+  {id:"paniyaram",emo:"🍽️", lbl:"Paniyaram"},
+  {id:"jigarthanda",emo:"🍽️", lbl:"Jigarthanda"},
+  {id:"mishtidoi",emo:"🍽️", lbl:"Mishti Doi"},
+  {id:"luchi",emo:"🍽️", lbl:"Luchi Alur Dom"},
+  {id:"macherjhol",emo:"🍽️", lbl:"Macher Jhol"},
+  {id:"koshamangsho",emo:"🍽️", lbl:"Kosha Mangsho"},
+  {id:"sandesh",emo:"🍽️", lbl:"Sandesh"},
+  {id:"ghugni",emo:"🍽️", lbl:"Ghugni"},
+  {id:"aampora",emo:"🍽️", lbl:"Aam Pora"},
+  {id:"sabudana",emo:"🍽️", lbl:"Sabudana Khichdi"},
+  {id:"thalipeeth",emo:"🍽️", lbl:"Thalipeeth"},
+  {id:"bananaleaf",emo:"🍽️", lbl:"Banana Leaf Meal"},
+  {id:"fafda",emo:"🍽️", lbl:"Fafda Jalebi"},
+  {id:"undhiyu",emo:"🍽️", lbl:"Undhiyu"},
+  {id:"handvo",emo:"🍽️", lbl:"Handvo"},
+  {id:"shrikhand",emo:"🍽️", lbl:"Shrikhand"},
+  {id:"chaas",emo:"🍽️", lbl:"Chaas"},
+  {id:"gatte",emo:"🍽️", lbl:"Gatte Sabzi"},
+  {id:"kersangri",emo:"🍽️", lbl:"Ker Sangri"},
+  {id:"laalmaas",emo:"🍽️", lbl:"Laal Maas"},
+  {id:"mirchibada",emo:"🍽️", lbl:"Mirchi Bada"},
+  {id:"ghevar",emo:"🍽️", lbl:"Ghevar"},
+  {id:"puttu",emo:"🍽️", lbl:"Puttu Kadala"},
+  {id:"malabarbiryani",emo:"🍽️", lbl:"Malabar Biryani"},
+  {id:"fishmoilee",emo:"🍽️", lbl:"Fish Moilee"},
+  {id:"sadhya",emo:"🍽️", lbl:"Sadhya"},
+  {id:"coconut",emo:"🍽️", lbl:"Tender Coconut"},
+  {id:"pazhampori",emo:"🍽️", lbl:"Pazham Pori"},
+  {id:"mohanthal",emo:"🍽️", lbl:"Mohanthal"},
+  {id:"bajrakhichdi",emo:"🍽️", lbl:"Bajra Khichdi"},
+  {id:"nannari",emo:"🍽️", lbl:"Nannari Sarbath"},
+  {id:"bedmi",emo:"🍽️", lbl:"Bedmi Puri"},
+  {id:"tunday",emo:"🍽️", lbl:"Tunday Kebab"},
+  {id:"lucknowibiryani",emo:"🍽️", lbl:"Lucknowi Biryani"},
+  {id:"malaiyo",emo:"🍽️", lbl:"Malaiyo"},
+  {id:"thandai",emo:"🍽️", lbl:"Thandai"},
+  {id:"sattuparatha",emo:"🍽️", lbl:"Sattu Paratha"},
+  {id:"dalpitha",emo:"🍽️", lbl:"Dal Pitha"},
+  {id:"khaja",emo:"🍽️", lbl:"Khaja"},
+  {id:"balushahi",emo:"🍽️", lbl:"Balushahi"},
+  {id:"sattusharbat",emo:"🍽️", lbl:"Sattu Sharbat"},
+  {id:"churadahi",emo:"🍽️", lbl:"Chura Dahi"},
+  {id:"thatteidli",emo:"🍽️", lbl:"Thatte Idli"},
+  {id:"bennedosa",emo:"🍽️", lbl:"Benne Dosa"},
+  {id:"bisibelebath",emo:"🍽️", lbl:"Bisi Bele Bath"},
+  {id:"mangalorebuns",emo:"🍽️", lbl:"Mangalore Buns"},
+  {id:"neerdosa",emo:"🍽️", lbl:"Neer Dosa"},
+  {id:"ragimudde",emo:"🍽️", lbl:"Ragi Mudde"},
+  {id:"mysorepak",emo:"🍽️", lbl:"Mysore Pak"},
+  {id:"golibaje",emo:"🍽️", lbl:"Golibaje"},
+  {id:"mangolassi",emo:"🍽️", lbl:"Mango Lassi"},
 ];
 /* India tour: 10 states x 5 levels = 50 levels. Each state is a chapter
    with its own foods first in the menu and on most trays. */
 const STATES=[
  {name:"Punjab",       icon:"🌾", color:"#f59e0b", foods:["paratha","chole","lassi","paneer","rajma","kulfi","saag","kulcha","pinni","cholebhature","dalmakhani","butterchicken","amritsarifish","kadhipakoda","tandoorichicken","phirni","paneerbhurji","gurwalechawal"]},
- {name:"Maharashtra",  icon:"🏙️", color:"#e63946", foods:["vadapav","poha","misal","pavbhaji","sabzi","roti","chai","banana"]},
- {name:"Tamil Nadu",   icon:"🛕", color:"#2a9d3a", foods:["idli","dosa","pongal","rice","dal","banana","chai","sabzi"]},
- {name:"West Bengal",  icon:"🐟", color:"#4361ee", foods:["rosogolla","rice","dal","sabzi","momos","chai","gulab","banana"]},
- {name:"Gujarat",      icon:"🦁", color:"#ff8a00", foods:["dhokla","thepla","khichdi","sabzi","roti","lassi","banana","chai"]},
- {name:"Rajasthan",    icon:"🏜️", color:"#d90429", foods:["bati","dal","kachori","sabzi","roti","lassi","jalebi","chai"]},
- {name:"Kerala",       icon:"🌴", color:"#06d6a0", foods:["appam","dosa","banana","rice","sabzi","dal","chai","mango"]},
- {name:"Uttar Pradesh",icon:"🕌", color:"#7b2cbf", foods:["samosa","jalebi","kachori","chole","paratha","lassi","chai","paneer"]},
- {name:"Bihar",        icon:"🌾", color:"#bc6c25", foods:["litti","thekua","samosa","dal","rice","sabzi","chai","banana"]},
- {name:"Karnataka",    icon:"🏰", color:"#118ab2", foods:["idli","dosa","biryani","rice","dal","mango","chai","sabzi"]},
+ {name:"Maharashtra",  icon:"🏙️", color:"#e63946", foods:["vadapav","poha","misal","pavbhaji","puranpoli","modak","solkadhi","sabudana","thalipeeth"]},
+ {name:"Tamil Nadu",   icon:"🛕", color:"#2a9d3a", foods:["idli","dosa","pongal","filtercoffee","meduvada","paniyaram","jigarthanda","bananaleaf"]},
+ {name:"West Bengal",  icon:"🐟", color:"#4361ee", foods:["rosogolla","mishtidoi","luchi","macherjhol","koshamangsho","sandesh","ghugni","aampora"]},
+ {name:"Gujarat",      icon:"🦁", color:"#ff8a00", foods:["dhokla","thepla","khichdi","fafda","undhiyu","handvo","shrikhand","chaas","mohanthal"]},
+ {name:"Rajasthan",    icon:"🏜️", color:"#d90429", foods:["bati","kachori","gatte","kersangri","laalmaas","mirchibada","ghevar","bajrakhichdi"]},
+ {name:"Kerala",       icon:"🌴", color:"#06d6a0", foods:["appam","puttu","malabarbiryani","fishmoilee","sadhya","coconut","pazhampori","nannari"]},
+ {name:"Uttar Pradesh",icon:"🕌", color:"#7b2cbf", foods:["samosa","jalebi","bedmi","tunday","lucknowibiryani","malaiyo","thandai","kachori"]},
+ {name:"Bihar",        icon:"🌾", color:"#bc6c25", foods:["litti","thekua","sattuparatha","dalpitha","khaja","balushahi","sattusharbat","churadahi"]},
+ {name:"Karnataka",    icon:"🏰", color:"#118ab2", foods:["thatteidli","bennedosa","bisibelebath","mangalorebuns","neerdosa","ragimudde","mysorepak","golibaje","filtercoffee"]},
 ];
 const LEVELS_PER_STATE=5;
 const stateOf = level => STATES[Math.min(STATES.length-1, Math.floor((level-1)/LEVELS_PER_STATE))];
@@ -546,7 +602,7 @@ function spawnTray(now){
 }
 function positionTray(t){
   const h=app.clientHeight;
-  t.el.style.left = (t.side==="L" ? 13.5 : 86.5) + "%";
+  t.el.style.left = (t.side==="L" ? 14.75 : 85.25) + "%";
   t.el.style.top  = (t.y*h) + "px";
   const remain = Math.max(0, Math.min(1, (1.02-t.y)/1.18));
   t.el.querySelector(".timerFill").style.width = (remain*100)+"%";
@@ -869,7 +925,9 @@ $("dailyCard").onclick=()=>{
 /* ---------- flow ---------- */
 function show(id){ ["startScreen","pauseScreen","levelScreen","overScreen"]
   .forEach(s=>$(s).classList.toggle("hidden", s!==id)); }
-function clearTrays(){ S.trays.forEach(t=>t.el.remove()); S.trays=[]; }
+function clearTrays(){ S.trays.forEach(t=>t.el.remove()); S.trays=[];
+  field.querySelectorAll(".tray").forEach(el=>el.remove());
+  banner.classList.remove("show"); ghost.style.display="none"; }
 function startLevel(){
   clearTrays(); S.served=0; S.levelMistakes=0; S.levelMissed=0; S.speedBoost=1;
   S.selected=-1; S.slowUntil=S.freezeUntil=S.mercyUntil=0; S.lastSpawn=0;
@@ -908,8 +966,8 @@ function saveHigh(){
   localStorage.setItem("foodclashHigh", high); return high;
 }
 $("playBtn").onclick=()=>{ if(!canPlay()) return; const pr=loadProgress(); S=freshState(); S.level=Math.min(pr.unlocked,MAP_LEVELS); startLevel(); };
-$("againBtn").onclick=startGame;
-$("restartBtn").onclick=startGame;
+$("againBtn").onclick=()=>{ if(!canPlay()){show("startScreen");refreshHigh();return;} const lvl=S.level; S=freshState(); S.level=lvl; startLevel(); };
+$("restartBtn").onclick=()=>{ const lvl=S.level; S=freshState(); S.level=lvl; startLevel(); };
 $("nextBtn").onclick=()=>{ S.level++; startLevel(); };
 $("homeBtn").onclick=()=>{ show("startScreen"); refreshHigh(); };
 $("quitBtn").onclick=()=>{ S.running=false; cancelAnimationFrame(S.raf); clearTrays(); show("startScreen"); refreshHigh(); };
