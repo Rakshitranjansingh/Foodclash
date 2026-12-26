@@ -239,6 +239,7 @@
     <div id="homeHead">
       <div id="homeBar">
         <span class="pill" id="homeStars">⭐ 0</span>
+        <span class="pill" id="homeHearts">❤️ 5/5</span>
         <span class="pill" id="highStart">🏅 0</span>
         <div id="homeIcons">
           <button class="iconBtn" id="infoBtn" aria-label="How to play">i</button>
@@ -726,7 +727,7 @@ function renderMap(){
     b.style.transform=`translateX(${offset}px)`;
     if(!locked && !done) b.style.background=`radial-gradient(circle at 35% 30%,#ffffff88,${stateOf(lvl).color})`;
     b.innerHTML=(locked?"🔒":lvl)+(done?`<span class="nodeStars">${"⭐".repeat(pr.stars[lvl])}</span>`:"");
-    if(!locked) b.onclick=()=>{ S=freshState(); S.level=lvl; startLevel(); };
+    if(!locked) b.onclick=()=>{ if(!canPlay()) return; S=freshState(); S.level=lvl; startLevel(); };
     path.appendChild(b);
   }
   drawCurve();
@@ -761,6 +762,42 @@ $("infoBtn").onclick=()=>$("rulesModal").classList.remove("hidden");
 $("rulesCloseBtn").onclick=()=>$("rulesModal").classList.add("hidden");
 $("rulesModal").addEventListener("click",e=>{ if(e.target.id==="rulesModal") $("rulesModal").classList.add("hidden"); });
 
+/* ---------- attempt lives (Candy-Crush style) ----------
+   Failing a level costs 1 heart. Hearts refill 1 every 30 minutes, max 5. */
+const MAX_HEARTS=5, REFILL_MS=30*60*1000;
+function loadHearts(){
+  const pr=loadProgress();
+  let h=pr.hearts||{count:MAX_HEARTS, since:Date.now()};
+  if (h.count<MAX_HEARTS){
+    const gained=Math.floor((Date.now()-h.since)/REFILL_MS);
+    if (gained>0){ h.count=Math.min(MAX_HEARTS,h.count+gained);
+      h.since = h.count>=MAX_HEARTS ? Date.now() : h.since+gained*REFILL_MS; }
+  }
+  pr.hearts=h; localStorage.setItem("foodclashProgress",JSON.stringify(pr));
+  return h;
+}
+function spendHeart(){
+  const pr=loadProgress(), h=loadHearts();
+  if (h.count>=MAX_HEARTS) h.since=Date.now();
+  h.count=Math.max(0,h.count-1); pr.hearts=h;
+  localStorage.setItem("foodclashProgress",JSON.stringify(pr));
+  renderHearts();
+}
+function renderHearts(){
+  const h=loadHearts(), el=$("homeHearts"); if(!el) return;
+  if (h.count>=MAX_HEARTS) el.textContent=`❤️ ${h.count}/${MAX_HEARTS}`;
+  else {
+    const left=Math.max(0,REFILL_MS-(Date.now()-h.since));
+    const mm=Math.floor(left/60000), ss=Math.floor(left%60000/1000);
+    el.textContent=`❤️ ${h.count}/${MAX_HEARTS} · ${mm}:${String(ss).padStart(2,"0")}`;
+  }
+}
+setInterval(()=>{ if(!$("startScreen").classList.contains("hidden")) renderHearts(); },1000);
+function canPlay(){
+  if (loadHearts().count>0) return true;
+  showBanner("💔 Hearts khatam!<small>Har 30 minute mein 1 heart refill hota hai</small>",2600);
+  renderHearts(); return false;
+}
 /* ---------- daily challenge + reward chest ---------- */
 const DAILY_MISSIONS=[
  {key:"serve", target:30, label:"Aaj 30 trays serve karo"},
@@ -839,9 +876,10 @@ function levelComplete(){
   dailyEvent("level",1); saveHigh(); saveProgress(S.level, stars); show("levelScreen"); hud(); foodBurst(true);
 }
 function gameOver(){
+  spendHeart();
   S.running=false; cancelAnimationFrame(S.raf); sfx.over();
   const high=saveHigh();
-  $("overStat").innerHTML=`⭐ Reached Level ${S.level}<br>🏆 Score ${S.score} • 🍽️ ${S.servedTotal} trays served`;
+  $("overStat").innerHTML=`⭐ Reached Level ${S.level}<br>🏆 Score ${S.score} • 🍽️ ${S.servedTotal} trays served<br>💔 1 heart gaya — bache ${loadHearts().count}/${MAX_HEARTS} hearts`;
   $("overHigh").textContent = (S.score>=high && S.score>0) ? "🏅 New high score!" : `🏅 High score: ${high}`;
   show("overScreen");
 }
@@ -849,7 +887,7 @@ function saveHigh(){
   const high=Math.max(S.score, +(localStorage.getItem("foodclashHigh")||0));
   localStorage.setItem("foodclashHigh", high); return high;
 }
-$("playBtn").onclick=()=>{ const pr=loadProgress(); S=freshState(); S.level=Math.min(pr.unlocked,MAP_LEVELS); startLevel(); };
+$("playBtn").onclick=()=>{ if(!canPlay()) return; const pr=loadProgress(); S=freshState(); S.level=Math.min(pr.unlocked,MAP_LEVELS); startLevel(); };
 $("againBtn").onclick=startGame;
 $("restartBtn").onclick=startGame;
 $("nextBtn").onclick=()=>{ S.level++; startLevel(); };
@@ -862,7 +900,7 @@ $("resumeBtn").onclick=()=>{ S.paused=false; S.lastTs=performance.now(); show(nu
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && S && S.running && !S.paused) $("pauseBtn").click(); });
 function refreshHigh(){
   const high=+(localStorage.getItem("foodclashHigh")||0), pr=loadProgress();
-  $("highStart").textContent = `🏅 ${high}`; renderMap(); renderDaily();
+  $("highStart").textContent = `🏅 ${high}`; renderMap(); renderDaily(); renderHearts();
   $("playBtn").textContent = pr.unlocked>1 ? `▶ Continue Level ${Math.min(pr.unlocked,MAP_LEVELS)}` : "▶ PLAY";
 }
 S=freshState(); buildCounter(); hud(); refreshHigh();
