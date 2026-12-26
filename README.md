@@ -110,7 +110,8 @@ high score. Works offline once loaded.
 
 ## Roadmap (agreed 2026-12-26)
 
-- Food set is **final** for now — no more new foods.
+- Current food set is **final for this pack** — no more new foods until the next pack.
 - Future expansion = **new level packs with the same state names** but a
   **different map background colour** per pack (e.g. Punjab again in a new
-  colour theme), reusing the existing foods at higher difficulty.
+  colour theme), at higher difficulty, with the existing foods **plus new
+  foods** added for that pack.
