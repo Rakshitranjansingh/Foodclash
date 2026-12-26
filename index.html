@@ -197,6 +197,9 @@
     padding:7px 10px; color:var(--ink); cursor:pointer; }
   #dailyCard.claimable{ background:linear-gradient(180deg,#ffe08a,#ffb300); border-style:solid;
     animation:pulse .5s infinite alternate; }
+
+  .foodImg{ width:52px; height:52px; object-fit:cover; border-radius:12px; pointer-events:none; }
+  .need .foodImg{ width:34px; height:34px; border-radius:8px; }
 </style>
 </head>
 <body>
@@ -305,6 +308,7 @@
   </div>
 </div>
 
+<script src="assets/icons.js"></script>
 <script>
 "use strict";
 /* ================= Foodclash =================
@@ -354,11 +358,23 @@ const FOODS = [
   {id:"kachori",emo:"🥮", lbl:"Kachori"},
   {id:"kulfi", emo:"🍦", lbl:"Kulfi"},
   {id:"thepla",emo:"🫓", lbl:"Thepla"},
+  {id:"saag",emo:"🥬", lbl:"Sarson Saag"},
+  {id:"kulcha",emo:"🫓", lbl:"Amritsari Kulcha"},
+  {id:"pinni",emo:"🟤", lbl:"Pinni"},
+  {id:"cholebhature",emo:"🍛", lbl:"Chole Bhature"},
+  {id:"dalmakhani",emo:"🍲", lbl:"Dal Makhani"},
+  {id:"butterchicken",emo:"🍗", lbl:"Butter Chicken"},
+  {id:"amritsarifish",emo:"🐟", lbl:"Amritsari Fish"},
+  {id:"kadhipakoda",emo:"🥣", lbl:"Kadhi Pakoda"},
+  {id:"tandoorichicken",emo:"🍗", lbl:"Tandoori Chicken"},
+  {id:"phirni",emo:"🍮", lbl:"Phirni"},
+  {id:"paneerbhurji",emo:"🧀", lbl:"Paneer Bhurji"},
+  {id:"gurwalechawal",emo:"🍚", lbl:"Gur Wale Chawal"},
 ];
 /* India tour: 10 states x 5 levels = 50 levels. Each state is a chapter
    with its own foods first in the menu and on most trays. */
 const STATES=[
- {name:"Punjab",       icon:"🌾", color:"#f59e0b", foods:["paratha","chole","lassi","paneer","rajma","roti","dal","sabzi","kulfi"]},
+ {name:"Punjab",       icon:"🌾", color:"#f59e0b", foods:["paratha","chole","lassi","paneer","rajma","kulfi","saag","kulcha","pinni","cholebhature","dalmakhani","butterchicken","amritsarifish","kadhipakoda","tandoorichicken","phirni","paneerbhurji","gurwalechawal"]},
  {name:"Maharashtra",  icon:"🏙️", color:"#e63946", foods:["vadapav","poha","misal","pavbhaji","sabzi","roti","chai","banana"]},
  {name:"Tamil Nadu",   icon:"🛕", color:"#2a9d3a", foods:["idli","dosa","pongal","rice","dal","banana","chai","sabzi"]},
  {name:"West Bengal",  icon:"🐟", color:"#4361ee", foods:["rosogolla","rice","dal","sabzi","momos","chai","gulab","banana"]},
@@ -483,7 +499,8 @@ function renderSlot(i, pop=false){
     el.innerHTML='<div class="emo"></div><div class="lbl"></div>';
     slotsEl.appendChild(el); attachSlotPointer(el);
   }
-  el.querySelector(".emo").textContent = S.slots[i].emo;
+  el.querySelector(".emo").innerHTML =
+    `<img class="foodImg" src="${(window.FOOD_ICONS||{})[S.slots[i].id]||''}" alt="" onerror="this.outerHTML='${S.slots[i].emo}'">`;
   el.querySelector(".lbl").textContent = S.slots[i].lbl;
   el.classList.toggle("selected", S.selected===i);
   if (pop){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
@@ -520,7 +537,7 @@ function spawnTray(now){
   const vip = Math.random()<0.12;
   const el=document.createElement("div"); el.className="tray"+(vip?" vip":"");
   el.innerHTML = (vip?'<div class="crown">👑 VIP 3x</div>':"") + `<div class="needs">${picks.map(f=>
-      `<div class="need" data-food="${f.id}"><div class="emo">${f.emo}</div><div class="lbl">${f.lbl}</div></div>`).join("")}
+      `<div class="need" data-food="${f.id}"><div class="emo"><img class="foodImg" src="${(window.FOOD_ICONS||{})[f.id]||''}" alt="" onerror="this.outerHTML='${f.emo}'"></div><div class="lbl">${f.lbl}</div></div>`).join("")}
     </div><div class="timer"><div class="timerFill" style="width:100%"></div></div>`;
   field.appendChild(el);
   const tray={ el, side, vip, needs:picks.map(food=>({food,done:false})), y:-0.16, dead:false };
