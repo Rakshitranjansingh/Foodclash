@@ -225,6 +225,23 @@
     background:radial-gradient(circle at 35% 30%,#fff3d6,#ff8a00); border:3px solid #c2410c;
     display:none; align-items:center; justify-content:center; font-size:24px;
     transform:translate(-50%,-50%); box-shadow:0 6px 16px rgba(140,70,0,.45); pointer-events:none; }
+
+  /* minimal aesthetic pass */
+  #topbar{ padding:7px 10px 5px; background:linear-gradient(180deg,rgba(255,250,240,.94),rgba(255,243,214,.82));
+    border-bottom:1px solid #f3c67a; backdrop-filter:blur(6px); }
+  .pill{ border-width:1.5px; box-shadow:none; font-size:14px; padding:2px 9px; }
+  #levelPill{ font-size:15px; }
+  #progressWrap{ margin-top:4px; font-size:11px; }
+  #progressBar{ height:8px; border-width:1.5px; }
+  #powerRow{ margin-top:4px; }
+  .power{ border-width:1.5px; border-radius:999px; padding:2px; font-size:11.5px; background:rgba(255,255,255,.75); }
+  .belt{ background:repeating-linear-gradient(180deg,#7a5c40 0 30px,#6d5138 30px 60px);
+    border-left:2px solid #97754f; border-right:2px solid #97754f; }
+  #counter{ background:linear-gradient(180deg,rgba(255,252,246,.96),rgba(255,240,214,.94));
+    border:2px solid #f0c078; border-radius:24px; box-shadow:0 10px 26px rgba(140,70,0,.20); }
+  .slot{ border:1.5px solid #f6d9a8; border-radius:16px; box-shadow:0 3px 8px rgba(140,70,0,.08); }
+  .tray{ border-width:2px; border-radius:18px; }
+  #counterTitle{ text-align:right; padding-right:2px; }
 </style>
 </head>
 <body>
@@ -233,7 +250,7 @@
     <div class="belt" id="beltL"></div>
     <div class="belt" id="beltR"></div>
     <div id="counter">
-      <div id="counterTitle">🍽️ COUNTER <button id="refreshBtn" aria-label="Refresh counter">🔄</button></div>
+      <div id="counterTitle"><button id="refreshBtn" aria-label="Refresh counter">🔄</button></div>
       <div id="slots"></div>
     </div>
   </div>
@@ -490,10 +507,8 @@ function freshState(){
            powers:Object.assign({slow:0,freeze:0,auto:0,life:0}, loadProgress().powers||{}) };
 }
 const cfg = () => levelConfig(S.level);
-const menu = () => { const st=stateOf(S.level).foods;
-  const ordered=[...st.map(id=>FOODS.find(f=>f.id===id)).filter(Boolean),
-                 ...FOODS.filter(f=>!st.includes(f.id))];
-  return ordered.slice(0, cfg().pool); };
+const menu = () => stateOf(S.level).foods
+  .map(id=>FOODS.find(f=>f.id===id)).filter(Boolean);
 const rand = a => a[Math.floor(Math.random()*a.length)];
 
 /* ---------- sound (tiny WebAudio beeps) ---------- */
@@ -988,7 +1003,7 @@ function startLevel(){
   S.selected=-1; S.slowUntil=S.freezeUntil=S.mercyUntil=0; S.lastSpawn=0;
   buildCounter(); hud(); show(null);
   const c=cfg();
-  showBanner(`${stateOf(S.level).icon} ${stateOf(S.level).name} — Level ${S.level}<small>State level ${stateLevel(S.level)} of 10 • ${c.pool} foods in menu • ${c.items} item${c.items>1?"s":""} per tray • serve ${SERVES_PER_LEVEL} trays</small>`,1900);
+  showBanner(`${stateOf(S.level).icon} ${stateOf(S.level).name} Lv${S.level}`,1300);
   S.running=true; S.paused=false; startMusic(); S.lastTs=performance.now();
   cancelAnimationFrame(S.raf); S.raf=requestAnimationFrame(loop);
   setTimeout(()=>{ if(S.running && !S.paused && S.trays.length===0) spawnTray(performance.now()); },350);
