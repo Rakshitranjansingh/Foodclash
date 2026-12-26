@@ -56,6 +56,29 @@ Earned every 10 serves, stored as buttons in the top bar:
 jalebi, laddoo, lassi, paratha, chole, paneer, biryani, momos, poha, upma,
 vada pav, rajma, khichdi, gulab jamun, chai, mango, banana, pizza.
 
+## India tour — state-wise levels
+
+The 50 levels are partitioned into **10 states × 5 levels**, each state a
+chapter with its own colour, banner and signature foods (trays mostly ask
+for that state's food):
+
+| Levels | State | Signature foods |
+|---|---|---|
+| 1–5 | 🌾 Punjab | paratha, chole, lassi, paneer, rajma, kulfi |
+| 6–10 | 🏙️ Maharashtra | vada pav, poha, misal, pav bhaji |
+| 11–15 | 🛕 Tamil Nadu | idli, dosa, pongal |
+| 16–20 | 🐟 West Bengal | rosogolla, momos, gulab jamun |
+| 21–25 | 🦁 Gujarat | dhokla, thepla, khichdi |
+| 26–30 | 🏜️ Rajasthan | dal bati, kachori, jalebi |
+| 31–35 | 🌴 Kerala | appam, dosa, banana, mango |
+| 36–40 | 🕌 Uttar Pradesh | samosa, jalebi, kachori, chole |
+| 41–45 | 🌾 Bihar | litti, thekua, samosa |
+| 46–50 | 🏰 Karnataka | idli, dosa, biryani, mango |
+
+Every state restarts at its own **state level 1 of 5** (shown in the top
+bar as e.g. "🏙️ Maharashtra • Lv 7 (2/5)"), so each chapter has a fresh
+sequence while overall difficulty keeps rising.
+
 ## Level map & saved progress
 
 A Candy-Crush-style winding level map (50 levels) shows completed levels

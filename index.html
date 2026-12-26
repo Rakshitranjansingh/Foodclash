@@ -149,6 +149,11 @@
     transform:translateX(-50%); background:repeating-linear-gradient(180deg,#e8a13c 0 7px,transparent 7px 14px);
     border-radius:99px; }
   .mapNode:first-child::before{ display:none; }
+
+  .stateHead{ width:88%; margin:8px auto 30px; text-align:center; color:#fff; font-weight:900;
+    font-size:21px; padding:12px 10px; border-radius:18px; border:3px solid rgba(0,0,0,.18);
+    box-shadow:0 5px 12px rgba(140,70,0,.3); }
+  .stateHead small{ display:block; font-size:14px; font-weight:700; opacity:.95; margin-top:3px; }
 </style>
 </head>
 <body>
@@ -281,7 +286,37 @@ const FOODS = [
   {id:"mango", emo:"🥭", lbl:"Mango"},
   {id:"banana",emo:"🍌", lbl:"Banana"},
   {id:"pizza", emo:"🍕", lbl:"Pizza"},
+  {id:"dhokla",emo:"🟨", lbl:"Dhokla"},
+  {id:"rosogolla",emo:"⚪", lbl:"Rosogolla"},
+  {id:"litti", emo:"🟤", lbl:"Litti"},
+  {id:"bati",  emo:"🍘", lbl:"Bati"},
+  {id:"pavbhaji",emo:"🍛", lbl:"Pav Bhaji"},
+  {id:"misal", emo:"🌶️", lbl:"Misal"},
+  {id:"appam", emo:"🫓", lbl:"Appam"},
+  {id:"pongal",emo:"🥣", lbl:"Pongal"},
+  {id:"thekua",emo:"🍪", lbl:"Thekua"},
+  {id:"kachori",emo:"🥮", lbl:"Kachori"},
+  {id:"kulfi", emo:"🍦", lbl:"Kulfi"},
+  {id:"thepla",emo:"🫓", lbl:"Thepla"},
 ];
+/* India tour: 10 states x 5 levels = 50 levels. Each state is a chapter
+   with its own foods first in the menu and on most trays. */
+const STATES=[
+ {name:"Punjab",       icon:"🌾", color:"#f59e0b", foods:["paratha","chole","lassi","paneer","rajma","roti","dal","sabzi","kulfi"]},
+ {name:"Maharashtra",  icon:"🏙️", color:"#e63946", foods:["vadapav","poha","misal","pavbhaji","sabzi","roti","chai","banana"]},
+ {name:"Tamil Nadu",   icon:"🛕", color:"#2a9d3a", foods:["idli","dosa","pongal","rice","dal","banana","chai","sabzi"]},
+ {name:"West Bengal",  icon:"🐟", color:"#4361ee", foods:["rosogolla","rice","dal","sabzi","momos","chai","gulab","banana"]},
+ {name:"Gujarat",      icon:"🦁", color:"#ff8a00", foods:["dhokla","thepla","khichdi","sabzi","roti","lassi","banana","chai"]},
+ {name:"Rajasthan",    icon:"🏜️", color:"#d90429", foods:["bati","dal","kachori","sabzi","roti","lassi","jalebi","chai"]},
+ {name:"Kerala",       icon:"🌴", color:"#06d6a0", foods:["appam","dosa","banana","rice","sabzi","dal","chai","mango"]},
+ {name:"Uttar Pradesh",icon:"🕌", color:"#7b2cbf", foods:["samosa","jalebi","kachori","chole","paratha","lassi","chai","paneer"]},
+ {name:"Bihar",        icon:"🌾", color:"#bc6c25", foods:["litti","thekua","samosa","dal","rice","sabzi","chai","banana"]},
+ {name:"Karnataka",    icon:"🏰", color:"#118ab2", foods:["idli","dosa","biryani","rice","dal","mango","chai","sabzi"]},
+];
+const LEVELS_PER_STATE=5;
+const stateOf = level => STATES[Math.min(STATES.length-1, Math.floor((level-1)/LEVELS_PER_STATE))];
+const stateLevel = level => ((level-1)%LEVELS_PER_STATE)+1;   // 1..5 inside the state
+
 const SERVES_PER_LEVEL = 15, MAX_LIVES = 5, START_LIVES = 3;
 
 function levelConfig(level){
@@ -304,7 +339,10 @@ function freshState(){
            powers:{slow:0, freeze:0, auto:0, life:0} };
 }
 const cfg = () => levelConfig(S.level);
-const menu = () => FOODS.slice(0, cfg().pool);
+const menu = () => { const st=stateOf(S.level).foods;
+  const ordered=[...st.map(id=>FOODS.find(f=>f.id===id)).filter(Boolean),
+                 ...FOODS.filter(f=>!st.includes(f.id))];
+  return ordered.slice(0, cfg().pool); };
 const rand = a => a[Math.floor(Math.random()*a.length)];
 
 /* ---------- sound (tiny WebAudio beeps) ---------- */
@@ -334,7 +372,7 @@ $("muteBtn").onclick = e => { muted=!muted; localStorage.setItem("foodclashMuted
 
 /* ---------- HUD ---------- */
 function hud(){
-  $("levelPill").textContent = "⭐ Level " + S.level;
+  $("levelPill").textContent = `${stateOf(S.level).icon} ${stateOf(S.level).name} • Lv ${S.level} (${stateLevel(S.level)}/5)`;
   $("scorePill").textContent = "🏆 " + S.score;
   const hot = S.combo >= 5;
   $("comboPill").textContent = "🔥 x" + S.combo + (hot ? " 2x!" : "");
@@ -406,7 +444,12 @@ function ensureCentreHas(food){
 function spawnTray(now){
   const c=cfg(), side = (S.spawnSide++ % 2 === 0) ? "L" : "R";
   const picks=[]; const pool=[...menu()];
-  for (let i=0;i<c.items;i++) picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  const stateIds=stateOf(S.level).foods;
+  for (let i=0;i<c.items;i++){
+    const statePool=pool.filter(f=>stateIds.includes(f.id));
+    const src=(statePool.length && Math.random()<0.75)?statePool:pool;
+    const pick=rand(src); picks.push(pick); pool.splice(pool.indexOf(pick),1);
+  }
   picks.forEach(ensureCentreHas);                        // guarantee: centre has what's needed
   const el=document.createElement("div"); el.className="tray";
   el.innerHTML = `<div class="needs">${picks.map(f=>
@@ -595,11 +638,19 @@ function renderMap(){
   const pr=loadProgress(), path=$("mapPath"); path.innerHTML="";
   $("mapSub").textContent=`⭐ ${Object.values(pr.stars).reduce((a,b)=>a+b,0)} stars • Level ${Math.min(pr.unlocked,MAP_LEVELS)} unlocked`;
   for(let lvl=MAP_LEVELS; lvl>=1; lvl--){           // top = highest, scroll down to start
+    if (stateLevel(lvl)===LEVELS_PER_STATE){        // header above each state's top level
+      const st=stateOf(lvl), head=document.createElement("div");
+      head.className="stateHead"; head.style.background=`linear-gradient(180deg,${st.color},${st.color}cc)`;
+      const emos=st.foods.slice(0,6).map(id=>FOODS.find(f=>f.id===id)?.emo||"").join(" ");
+      head.innerHTML=`${st.icon} ${st.name}<small>Levels ${lvl-LEVELS_PER_STATE+1}–${lvl} • ${emos}</small>`;
+      path.appendChild(head);
+    }
     const done=(pr.stars[lvl]||0)>0, locked=lvl>pr.unlocked, current=lvl===pr.unlocked;
     const b=document.createElement("button");
     b.className="mapNode"+(done?" done":"")+(locked?" locked":"")+(current?" current":"");
     const offset=Math.round(Math.sin(lvl*0.9)*105);  // winding path
     b.style.transform=`translateX(${offset}px)`;
+    if(!locked && !done) b.style.background=`radial-gradient(circle at 35% 30%,#ffffff88,${stateOf(lvl).color})`;
     b.innerHTML=(locked?"🔒":lvl)+(done?`<span class="nodeStars">${"⭐".repeat(pr.stars[lvl])}</span>`:"");
     if(!locked) b.onclick=()=>{ S=freshState(); S.level=lvl; startLevel(); };
     path.appendChild(b);
@@ -622,7 +673,7 @@ function startLevel(){
   S.selected=-1; S.slowUntil=S.freezeUntil=S.mercyUntil=0; S.lastSpawn=0;
   buildCounter(); hud(); show(null);
   const c=cfg();
-  showBanner(`⭐ Level ${S.level}<small>${c.pool} foods in menu • ${c.items} item${c.items>1?"s":""} per tray • serve ${SERVES_PER_LEVEL} trays</small>`,1900);
+  showBanner(`${stateOf(S.level).icon} ${stateOf(S.level).name} — Level ${S.level}<small>State level ${stateLevel(S.level)} of 5 • ${c.pool} foods in menu • ${c.items} item${c.items>1?"s":""} per tray • serve ${SERVES_PER_LEVEL} trays</small>`,1900);
   S.running=true; S.paused=false; S.lastTs=performance.now();
   cancelAnimationFrame(S.raf); S.raf=requestAnimationFrame(loop);
   setTimeout(()=>{ if(S.running && !S.paused && S.trays.length===0) spawnTray(performance.now()); },350);
@@ -637,7 +688,9 @@ function levelComplete(){
   $("levelStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
   $("levelStat").innerHTML=`🏆 Score ${S.score} &nbsp;•&nbsp; ❤️ ${S.lives} lives${lifeNote}`;
   const n=levelConfig(S.level+1);
-  $("levelNext").innerHTML=`<b>Next: Level ${S.level+1}</b><br>${n.pool} foods in menu • ${n.items} item${n.items>1?"s":""} per tray • trays cross in ~${n.seconds}s`;
+  if (stateLevel(S.level)===LEVELS_PER_STATE && S.level<MAP_LEVELS)
+    $("levelTitle").textContent=`🎉 ${stateOf(S.level).name} Complete!`;
+  $("levelNext").innerHTML=`<b>Next: ${stateOf(S.level+1).icon} ${stateOf(S.level+1).name} — Level ${S.level+1}</b><br>${n.pool} foods in menu • ${n.items} item${n.items>1?"s":""} per tray • trays cross in ~${n.seconds}s`;
   saveHigh(); saveProgress(S.level, stars); show("levelScreen"); hud(); foodBurst(true);
 }
 function gameOver(){
