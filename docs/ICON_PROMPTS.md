@@ -75,26 +75,10 @@ idli (thatte idli), dosa (benne dosa), **bisi bele bath**,
 
 ## Drinks
 
-### Non-alcoholic
+### Drinks (non-alcoholic only — game stays family-friendly)
 masala chai (kulhad), filter coffee, sweet lassi, chaas, solkadhi,
 aam panna, jaljeera, tender coconut, sugarcane juice, thandai,
 nannari sarbath, jigarthanda, sattu sharbat, kokum sharbat, rose milk.
-
-### Locally made alcoholic (traditional, state-linked)
-- **Feni** (Goa — cashew feni, clay pot / bottle)
-- **Toddy / Kallu** (Kerala — palm toddy in earthen pot)
-- **Mahua** (Madhya Pradesh / Chhattisgarh / Jharkhand — mahua flowers + pot)
-- **Handia** (Jharkhand / Odisha — rice beer in leaf cup)
-- **Chhang** (Himachal / Ladakh — barley drink in wooden cup)
-- **Apong** (Assam — rice beer)
-- **Zutho** (Nagaland — rice beer)
-- **Urrak** (Goa — seasonal cashew drink)
-
-> Note: adding alcohol icons can affect app-store age ratings
-> (Amazon/Google may rate the game 17+/adults for alcohol references).
-> Keep them as a separate optional set; the main game stays family-friendly.
-> Prompt addition for these: "traditional earthen pot, rustic village
-> style, no brand labels, no people drinking".
 
 ## After generating
 
