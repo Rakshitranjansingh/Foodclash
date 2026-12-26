@@ -217,6 +217,14 @@
 
   .stateFoods{ display:flex; justify-content:center; gap:6px; margin-top:8px; }
   .stateFoodImg{ width:38px; height:38px; object-fit:cover; border-radius:10px; border:2px solid #ffffffcc; }
+
+  #refreshBtn{ font-size:16px; border:2px solid #e8a13c; background:#fff; border-radius:50%;
+    width:32px; height:32px; cursor:pointer; vertical-align:middle; }
+  #refreshBtn:disabled{ opacity:.4; }
+  #travelDot{ position:absolute; z-index:65; width:44px; height:44px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff3d6,#ff8a00); border:3px solid #c2410c;
+    display:none; align-items:center; justify-content:center; font-size:24px;
+    transform:translate(-50%,-50%); box-shadow:0 6px 16px rgba(140,70,0,.45); pointer-events:none; }
 </style>
 </head>
 <body>
@@ -225,7 +233,7 @@
     <div class="belt" id="beltL"></div>
     <div class="belt" id="beltR"></div>
     <div id="counter">
-      <div id="counterTitle">🍽️ COUNTER — drag food to a tray!</div>
+      <div id="counterTitle">🍽️ COUNTER <button id="refreshBtn" aria-label="Refresh counter">🔄</button></div>
       <div id="slots"></div>
     </div>
   </div>
@@ -252,6 +260,7 @@
   </div>
 
   <div id="banner"></div>
+  <div id="travelDot">🍽️</div>
   <div id="dragGhost"></div>
 
   <!-- Home: Candy-Crush style — the level map is the first screen -->
@@ -500,17 +509,36 @@ function beep(freq, dur=0.12, type="sine", vol=0.15){
     o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);
   }catch(e){}
 }
+const buzz = pat => { if (navigator.vibrate) navigator.vibrate(pat); };
 const sfx = {
-  good:()=>{beep(660,.1); setTimeout(()=>beep(880,.12),70);},
-  bad:()=>beep(160,.22,"sawtooth",.12),
-  miss:()=>{beep(300,.2,"triangle",.18); setTimeout(()=>beep(180,.3,"triangle",.18),140);},
-  level:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110)),
-  power:()=>{beep(990,.1); setTimeout(()=>beep(1320,.14),80);},
-  over:()=>[440,349,262].forEach((f,i)=>setTimeout(()=>beep(f,.28,"triangle",.16),i*200)),
+  good:()=>{beep(660,.1); setTimeout(()=>beep(880,.12),60); setTimeout(()=>beep(1320,.14),120); buzz(25);},
+  bad:()=>{beep(160,.22,"sawtooth",.14); beep(110,.25,"square",.08); buzz([70,40,70]);},
+  miss:()=>{beep(300,.2,"triangle",.2); setTimeout(()=>beep(180,.32,"triangle",.2),140); buzz([90,50,120]);},
+  level:()=>[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*105)),
+  power:()=>{beep(990,.1); setTimeout(()=>beep(1320,.14),80); buzz(40);},
+  over:()=>[440,349,262,196].forEach((f,i)=>setTimeout(()=>beep(f,.3,"triangle",.18),i*200)),
+  vip:()=>{[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*80)); buzz([40,30,40,30,80]);},
+  fever:()=>{[523,659,784,1046,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,.13,"square",.07),i*85)); buzz([60,30,60,30,120]);},
 };
+/* background music: gentle Indian-scale loop, WebAudio only */
+let musicTimer=null, musicStep=0;
+const MELODY=[262,294,330,392,440,392,330,294,262,294,330,262,220,262,294,0,
+              330,392,440,523,440,392,330,392,330,294,262,294,330,0,0,0];
+function startMusic(){
+  if (muted || musicTimer) return;
+  const tick=()=>{
+    if (muted){ stopMusic(); return; }
+    const f=MELODY[musicStep++ % MELODY.length];
+    if (f) beep(f,.34,"triangle",.045);
+    if (musicStep%8===0) beep(131,.7,"sine",.05);       // soft drone
+    musicTimer=setTimeout(tick, S && S.combo>=10 ? 210 : 300);
+  };
+  tick();
+}
+function stopMusic(){ clearTimeout(musicTimer); musicTimer=null; }
 $("muteBtn").textContent = muted ? "🔇" : "🔊";
 $("muteBtn").onclick = e => { muted=!muted; localStorage.setItem("foodclashMuted", muted?"1":"0");
-                              e.target.textContent = muted?"🔇":"🔊"; };
+                              e.target.textContent = muted?"🔇":"🔊"; if(muted) stopMusic(); else startMusic(); };
 
 /* ---------- HUD ---------- */
 function hud(){
@@ -642,7 +670,7 @@ function serve(slotIdx, tray){
     floater(r.left-ar.left+10, r.top-ar.top-6, "+"+pts, "#2a9d3a"); sfx.good();
     refillSlot(slotIdx);
     if (S.combo===5){ foodBurst(false); showBanner("🔥 COMBO x5<small>Double points until a mistake!</small>"); }
-    if (S.combo===10){ foodBurst(true); showBanner("🌋 FEVER MODE!<small>Triple points — combo mat todo!</small>"); }
+    if (S.combo===10){ foodBurst(true); showBanner("🌋 FEVER MODE!<small>Triple points — combo mat todo!</small>"); sfx.fever(); }
     dailyEvent("combo", S.combo);
     checkLifeMilestone();
     if (tray.needs.every(n=>n.done)) trayServed(tray);
@@ -655,7 +683,7 @@ function serve(slotIdx, tray){
   S.selected=-1; S.slots.forEach((_,i)=>renderSlot(i)); hud();
 }
 function trayServed(tray){
-  if (tray.vip){ S.score+=50; foodBurst(false); showBanner("👑 VIP Served!<small>+50 bonus</small>",1200); dailyEvent("vip",1); }
+  if (tray.vip){ S.score+=50; foodBurst(false); showBanner("👑 VIP Served!<small>+50 bonus</small>",1200); sfx.vip(); dailyEvent("vip",1); }
   dailyEvent("serve",1);
   const r=tray.el.getBoundingClientRect(), ar=app.getBoundingClientRect();
   floater(r.left-ar.left, r.top-ar.top-14, "Served! 🎉", "#f97316");
@@ -721,6 +749,18 @@ function onTrayTap(tray){
   if (S.selected>=0) serve(S.selected, tray);
 }
 
+/* ---------- counter refresh ---------- */
+let refreshReadyAt=0;
+$("refreshBtn").onclick=()=>{
+  if(!S.running||S.paused) return;
+  const now=performance.now(); if(now<refreshReadyAt) return;
+  refreshReadyAt=now+5000;
+  const btn=$("refreshBtn"); btn.disabled=true;
+  setTimeout(()=>btn.disabled=false,5000);
+  buildCounter();
+  neededFoodIds().forEach(id=>{ const f=FOODS.find(x=>x.id===id); if(f) ensureCentreHas(f); });
+  S.selected=-1; sfx.power(); showBanner("🔄 Counter refresh!",800);
+};
 /* ---------- power-ups ---------- */
 $("powSlow").onclick=()=>{ if(S.powers.slow>0 && S.running && !S.paused){
   S.powers.slow--; S.slowUntil=performance.now()+8000; showBanner("🐢 Slow roller!<small>Half speed for 8 seconds</small>"); sfx.power(); hud(); }};
@@ -949,7 +989,7 @@ function startLevel(){
   buildCounter(); hud(); show(null);
   const c=cfg();
   showBanner(`${stateOf(S.level).icon} ${stateOf(S.level).name} — Level ${S.level}<small>State level ${stateLevel(S.level)} of 10 • ${c.pool} foods in menu • ${c.items} item${c.items>1?"s":""} per tray • serve ${SERVES_PER_LEVEL} trays</small>`,1900);
-  S.running=true; S.paused=false; S.lastTs=performance.now();
+  S.running=true; S.paused=false; startMusic(); S.lastTs=performance.now();
   cancelAnimationFrame(S.raf); S.raf=requestAnimationFrame(loop);
   setTimeout(()=>{ if(S.running && !S.paused && S.trays.length===0) spawnTray(performance.now()); },350);
 }
@@ -983,7 +1023,33 @@ function saveHigh(){
 $("playBtn").onclick=()=>{ if(!canPlay()) return; const pr=loadProgress(); S=freshState(); S.level=Math.min(pr.unlocked,MAP_LEVELS); startLevel(); };
 $("againBtn").onclick=()=>{ if(!canPlay()){show("startScreen");refreshHigh();return;} const lvl=S.level; S=freshState(); S.level=lvl; startLevel(); };
 $("restartBtn").onclick=()=>{ const lvl=S.level; S=freshState(); S.level=lvl; startLevel(); };
-$("nextBtn").onclick=()=>{ S.level++; startLevel(); };
+$("nextBtn").onclick=()=>{
+  const from=S.level, to=S.level+1;
+  show("startScreen"); refreshHigh();
+  const path=$("mapPath");
+  const nodeFor=l=>[...path.querySelectorAll(".mapNode")].find(n=>n.textContent.trim().startsWith(l));
+  requestAnimationFrame(()=>{
+    const a=nodeFor(from), b=nodeFor(to), dot=$("travelDot");
+    if(!a||!b){ S.level=to; startLevel(); return; }
+    b.scrollIntoView({block:"center"});
+    setTimeout(()=>{
+      const ar=app.getBoundingClientRect();
+      const pa=a.getBoundingClientRect(), pb=b.getBoundingClientRect();
+      const x1=pa.left-ar.left+pa.width/2, y1=pa.top-ar.top+pa.height/2;
+      const x2=pb.left-ar.left+pb.width/2, y2=pb.top-ar.top+pb.height/2;
+      dot.style.display="flex"; sfx.power();
+      const t0=performance.now(), dur=1400;
+      const step=now=>{
+        const k=Math.min(1,(now-t0)/dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+        const x=x1+(x2-x1)*e, y=y1+(y2-y1)*e - Math.sin(e*Math.PI)*36;
+        dot.style.left=x+"px"; dot.style.top=y+"px";
+        if(k<1) requestAnimationFrame(step);
+        else { dot.style.display="none"; buzz(60); S.level=to; startLevel(); }
+      };
+      requestAnimationFrame(step);
+    },450);
+  });
+};
 $("homeBtn").onclick=()=>{ show("startScreen"); refreshHigh(); };
 $("quitBtn").onclick=()=>{ S.running=false; cancelAnimationFrame(S.raf); clearTrays(); show("startScreen"); refreshHigh(); };
 $("pauseBtn").onclick=()=>{ if(!S || !S.running) return; S.paused=true;
