@@ -44,15 +44,27 @@ Earned every 10 serves, stored as buttons in the top bar:
 
 ## Difficulty
 
-| Levels | Foods on counter | Tray crossing time | Items per tray |
-|---|---|---|---|
-| 1–5 | 5 | 8s | 1 |
-| 6–10 | 6 | 7s | 1 |
-| 11–20 | 7 | 6s | 2 |
-| 21–35 | 8 | 5s | 2 |
-| 36+ | 10 | 4s | 3 |
+| Levels | Counter slots | Foods in menu | Tray crossing time | Items per tray |
+|---|---|---|---|---|
+| 1–5 | 5 | 10 | 8s | 1 |
+| 6–10 | 6 | 13 | 7s | 1 |
+| 11–20 | 7 | 16 | 6s | 2 |
+| 21–35 | 8 | 20 | 5s | 2 |
+| 36+ | 10 | 25 | 4s | 3 |
 
-Foods: roti, rice, dal, sabzi, idli, dosa, samosa, jalebi, laddoo, lassi.
+25 foods unlock as you climb: roti, rice, dal, sabzi, idli, dosa, samosa,
+jalebi, laddoo, lassi, paratha, chole, paneer, biryani, momos, poha, upma,
+vada pav, rajma, khichdi, gulab jamun, chai, mango, banana, pizza.
+
+## Level map & saved progress
+
+A Candy-Crush-style winding level map (50 levels) shows completed levels
+with their stars, the current level pulsing, and locked levels ahead.
+Progress — unlocked level, stars per level, and high score — is saved on
+the device (`localStorage`), so closing the game never loses your place.
+The Play button continues from your highest unlocked level, and any
+unlocked level can be replayed from the map. Clearing a level triggers a
+**food burst** celebration.
 Trays flash red near the bottom as a warning. High score is saved on the
 device. Sound can be muted from the start screen.
 
