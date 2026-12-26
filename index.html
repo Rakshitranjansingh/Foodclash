@@ -154,6 +154,36 @@
     font-size:21px; padding:12px 10px; border-radius:18px; border:3px solid rgba(0,0,0,.18);
     box-shadow:0 5px 12px rgba(140,70,0,.3); }
   .stateHead small{ display:block; font-size:14px; font-weight:700; opacity:.95; margin-top:3px; }
+
+  /* Candy-Crush style home: the map IS the first screen */
+  #startScreen{ padding:0; justify-content:flex-start;
+    background:linear-gradient(180deg,#7ed6ff 0%,#b8ecff 26%,#ffe9c4 55%,#ffd9a0 100%); }
+  #homeHead{ width:100%; z-index:3; padding:10px 12px 8px;
+    background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,243,214,.88));
+    border-bottom:3px solid #f0a840; box-shadow:0 4px 14px rgba(140,70,0,.18); }
+  #homeBar{ display:flex; align-items:center; gap:8px; }
+  #homeBar .pill{ font-size:14px; }
+  #homeIcons{ margin-left:auto; display:flex; gap:8px; }
+  .iconBtn{ width:42px; height:42px; border-radius:50%; border:3px solid #c2410c;
+    background:radial-gradient(circle at 35% 30%,#ffd98a,#ff8a00); color:#fff;
+    font:inherit; font-size:19px; font-weight:900; cursor:pointer; box-shadow:0 3px 0 #c2410c; }
+  #homeLogo{ font-size:44px; margin-top:2px; }
+  #homeFoot{ width:100%; z-index:3; padding:8px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(0deg,rgba(255,243,214,.97),rgba(255,243,214,.85));
+    border-top:3px solid #f0a840; }
+  #homeFoot .bigBtn{ margin-top:0; width:100%; }
+  #mapScroll{ background:
+    radial-gradient(60% 18% at 15% 8%,#ffffffcc,transparent 70%),
+    radial-gradient(55% 16% at 85% 30%,#ffffffaa,transparent 70%),
+    radial-gradient(90% 30% at 50% 0%,#fff7e0,transparent),
+    linear-gradient(180deg,#cdeffd,#ffe9c4 45%,#ffd9a0); }
+  #rulesModal{ position:absolute; inset:0; z-index:80; display:flex; align-items:center;
+    justify-content:center; padding:22px; background:rgba(74,36,8,.55); }
+  #rulesModal.hidden{ display:none; }
+  #rulesCard{ background:#fffaf0; border:4px solid #f0a840; border-radius:24px; padding:20px 18px;
+    max-width:380px; width:100%; text-align:center; box-shadow:0 14px 34px rgba(0,0,0,.35); }
+  #rulesCard h2{ font-size:27px; color:#c2410c; margin-bottom:10px; }
+  #rulesCard .how{ border:none; background:none; padding:0; text-align:left; }
 </style>
 </head>
 <body>
@@ -191,23 +221,41 @@
   <div id="banner"></div>
   <div id="dragGhost"></div>
 
-  <!-- Start -->
+  <!-- Home: Candy-Crush style — the level map is the first screen -->
   <div class="screen" id="startScreen">
-    <button id="muteBtn" aria-label="Sound on/off">🔊</button>
-    <div class="logo">🍛 Foodclash</div>
-    <div class="tag">Trays are rolling! Serve them before they escape!</div>
-    <div class="foodsRow">🫓🍚🍲🥘🥟🍩🥛</div>
-    <div class="how">
-      👆 <b>Drag</b> food from the counter onto a tray — or <b>tap food, then tap tray</b>.<br>
-      ✅ Correct serve: <b>+10</b> per item &nbsp;•&nbsp; ❌ Wrong food: <b>−5</b>, combo breaks<br>
-      💔 A tray that rolls away costs <b>1 life</b>. You start with <b>3 ❤️</b>.<br>
-      🔥 5 serves in a row = <b>DOUBLE points</b> until a mistake!<br>
-      🎁 Every 10 serves earns a power-up. Finish a level to win a ❤️ back (max 5).<br>
-      🏁 Serve <b>15 trays</b> to clear each level. It only gets faster!
+    <div id="homeHead">
+      <div id="homeBar">
+        <span class="pill" id="homeStars">⭐ 0</span>
+        <span class="pill" id="highStart">🏅 0</span>
+        <div id="homeIcons">
+          <button class="iconBtn" id="infoBtn" aria-label="How to play">i</button>
+          <button class="iconBtn" id="muteBtn" aria-label="Sound on/off">🔊</button>
+        </div>
+      </div>
+      <div class="logo" id="homeLogo">🍛 Foodclash</div>
+      <div class="tag" id="mapSub">Trays are rolling! Serve them before they escape!</div>
     </div>
-    <div class="stat" id="highStart"></div>
-    <button class="bigBtn" id="playBtn">▶ PLAY</button>
-    <button class="ghostBtn" id="mapBtn">🗺️ Level Map</button>
+    <div id="mapScroll"><div id="mapPath"></div></div>
+    <div id="homeFoot">
+      <button class="bigBtn" id="playBtn">▶ PLAY</button>
+    </div>
+  </div>
+
+  <!-- Rules (behind the i icon) -->
+  <div id="rulesModal" class="hidden">
+    <div id="rulesCard">
+      <h2>🍛 How to play</h2>
+      <div class="how">
+        👆 <b>Drag</b> food from the counter onto a tray — or <b>tap food, then tap tray</b>.<br>
+        ✅ Correct serve: <b>+10</b> per item &nbsp;•&nbsp; ❌ Wrong food: <b>−5</b>, combo breaks<br>
+        💔 A tray that rolls away costs <b>1 life</b>. You start with <b>3 ❤️</b>.<br>
+        🔥 5 serves in a row = <b>DOUBLE points</b> until a mistake!<br>
+        🎁 Every 10 serves earns a power-up. Finish a level to win a ❤️ back (max 5).<br>
+        🏁 Serve <b>15 trays</b> to clear each level. It only gets faster!<br>
+        🇮🇳 10 states × 5 levels — har state ka apna khana!
+      </div>
+      <button class="bigBtn" id="rulesCloseBtn">Got it! ▶</button>
+    </div>
   </div>
 
   <!-- Pause -->
@@ -226,16 +274,6 @@
     <div class="stat" id="levelStat"></div>
     <div class="how" id="levelNext" style="margin-top:14px"></div>
     <button class="bigBtn" id="nextBtn">Next Level ▶</button>
-  </div>
-
-  <!-- Level map (Candy-Crush style) -->
-  <div class="screen hidden" id="mapScreen">
-    <div id="mapHead">
-      <div class="logo" style="font-size:34px">🗺️ Foodclash Map</div>
-      <div class="tag" id="mapSub"></div>
-      <button class="ghostBtn" id="mapBackBtn" style="margin-top:6px">← Back</button>
-    </div>
-    <div id="mapScroll"><div id="mapPath"></div></div>
   </div>
 
   <!-- Game over -->
@@ -636,7 +674,8 @@ function foodBurst(big=false){
 const MAP_LEVELS=50;
 function renderMap(){
   const pr=loadProgress(), path=$("mapPath"); path.innerHTML="";
-  $("mapSub").textContent=`⭐ ${Object.values(pr.stars).reduce((a,b)=>a+b,0)} stars • Level ${Math.min(pr.unlocked,MAP_LEVELS)} unlocked`;
+  $("homeStars").textContent=`⭐ ${Object.values(pr.stars).reduce((a,b)=>a+b,0)}`;
+  $("mapSub").textContent=`${stateOf(Math.min(pr.unlocked,MAP_LEVELS)).icon} ${stateOf(Math.min(pr.unlocked,MAP_LEVELS)).name} • Level ${Math.min(pr.unlocked,MAP_LEVELS)} unlocked — tap a level or press Play!`;
   for(let lvl=MAP_LEVELS; lvl>=1; lvl--){           // top = highest, scroll down to start
     if (stateLevel(lvl)===LEVELS_PER_STATE){        // header above each state's top level
       const st=stateOf(lvl), head=document.createElement("div");
@@ -661,11 +700,12 @@ function renderMap(){
     if(cur) cur.scrollIntoView({block:"center"});
   });
 }
-$("mapBtn").onclick=()=>{ renderMap(); show("mapScreen"); };
-$("mapBackBtn").onclick=()=>{ show("startScreen"); refreshHigh(); };
+$("infoBtn").onclick=()=>$("rulesModal").classList.remove("hidden");
+$("rulesCloseBtn").onclick=()=>$("rulesModal").classList.add("hidden");
+$("rulesModal").addEventListener("click",e=>{ if(e.target.id==="rulesModal") $("rulesModal").classList.add("hidden"); });
 
 /* ---------- flow ---------- */
-function show(id){ ["startScreen","pauseScreen","levelScreen","overScreen","mapScreen"]
+function show(id){ ["startScreen","pauseScreen","levelScreen","overScreen"]
   .forEach(s=>$(s).classList.toggle("hidden", s!==id)); }
 function clearTrays(){ S.trays.forEach(t=>t.el.remove()); S.trays=[]; }
 function startLevel(){
@@ -717,8 +757,7 @@ $("resumeBtn").onclick=()=>{ S.paused=false; S.lastTs=performance.now(); show(nu
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && S && S.running && !S.paused) $("pauseBtn").click(); });
 function refreshHigh(){
   const high=+(localStorage.getItem("foodclashHigh")||0), pr=loadProgress();
-  $("highStart").textContent = (high>0?`🏅 High score: ${high}`:"") +
-    (pr.unlocked>1?`  •  ⭐ Level ${Math.min(pr.unlocked,MAP_LEVELS)} unlocked`:"");
+  $("highStart").textContent = `🏅 ${high}`; renderMap();
   $("playBtn").textContent = pr.unlocked>1 ? `▶ Continue Level ${Math.min(pr.unlocked,MAP_LEVELS)}` : "▶ PLAY";
 }
 S=freshState(); buildCounter(); hud(); refreshHigh();
