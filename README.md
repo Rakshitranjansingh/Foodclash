@@ -57,8 +57,8 @@ Earned every 10 serves, stored as buttons in the top bar:
 
 | Levels | Counter slots | Foods in menu | Tray crossing time | Items per tray |
 |---|---|---|---|---|
-| 1–5 | 5 | 10 | 8s | 1 |
-| 6–10 | 6 | 13 | 7s | 1 |
+| 1–10 | 5 | 10 | 8s | 1 |
+| 11–20 | 6 | 13 | 7s | 1 |
 | 11–20 | 7 | 16 | 6s | 2 |
 | 21–35 | 8 | 20 | 5s | 2 |
 | 36+ | 10 | 25 | 4s | 3 |
@@ -69,14 +69,14 @@ vada pav, rajma, khichdi, gulab jamun, chai, mango, banana, pizza.
 
 ## India tour — state-wise levels
 
-The 50 levels are partitioned into **10 states × 5 levels**, each state a
+The 50 levels are partitioned into **10 states × 10 levels = 100 levels**, each state a
 chapter with its own colour, banner and signature foods (trays mostly ask
 for that state's food):
 
 | Levels | State | Signature foods |
 |---|---|---|
-| 1–5 | 🌾 Punjab | paratha, chole, lassi, paneer, rajma, kulfi |
-| 6–10 | 🏙️ Maharashtra | vada pav, poha, misal, pav bhaji |
+| 1–10 | 🌾 Punjab | paratha, chole, lassi, paneer, rajma, kulfi |
+| 11–20 | 🏙️ Maharashtra | vada pav, poha, misal, pav bhaji |
 | 11–15 | 🛕 Tamil Nadu | idli, dosa, pongal |
 | 16–20 | 🐟 West Bengal | rosogolla, momos, gulab jamun |
 | 21–25 | 🦁 Gujarat | dhokla, thepla, khichdi |

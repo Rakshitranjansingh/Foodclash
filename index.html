@@ -270,7 +270,7 @@
         🔥 5 serves in a row = <b>DOUBLE points</b> until a mistake!<br>
         🎁 Every 10 serves earns a power-up. Finish a level to win a ❤️ back (max 5).<br>
         🏁 Serve <b>15 trays</b> to clear each level. It only gets faster!<br>
-        🇮🇳 10 states × 5 levels — har state ka apna khana!<br>
+        🇮🇳 10 states × 10 levels = 100 levels — har state ka apna khana!<br>
         👑 <b>VIP tray</b> sunehri hoti hai — tez, lekin <b>3x points + 50 bonus</b>!<br>
         🌋 Combo x10 = <b>FEVER mode</b>, triple points!<br>
         🎯 Roz ka <b>daily challenge</b> pura karo, 🎁 chest mein power-ups pao!
@@ -427,7 +427,7 @@ const FOODS = [
   {id:"golibaje",emo:"🍽️", lbl:"Golibaje"},
   {id:"mangolassi",emo:"🍽️", lbl:"Mango Lassi"},
 ];
-/* India tour: 10 states x 5 levels = 50 levels. Each state is a chapter
+/* India tour: 10 states x 10 levels = 100 levels. Each state is a chapter
    with its own foods first in the menu and on most trays. */
 const STATES=[
  {name:"Punjab",       icon:"🌾", color:"#f59e0b", foods:["paratha","chole","lassi","paneer","rajma","kulfi","saag","kulcha","pinni","cholebhature","dalmakhani","butterchicken","amritsarifish","kadhipakoda","tandoorichicken","phirni","paneerbhurji","gurwalechawal"]},
@@ -441,17 +441,17 @@ const STATES=[
  {name:"Bihar",        icon:"🌾", color:"#bc6c25", foods:["litti","thekua","sattuparatha","dalpitha","khaja","balushahi","sattusharbat","churadahi"]},
  {name:"Karnataka",    icon:"🏰", color:"#118ab2", foods:["thatteidli","bennedosa","bisibelebath","mangalorebuns","neerdosa","ragimudde","mysorepak","golibaje","filtercoffee"]},
 ];
-const LEVELS_PER_STATE=5;
+const LEVELS_PER_STATE=10;
 const stateOf = level => STATES[Math.min(STATES.length-1, Math.floor((level-1)/LEVELS_PER_STATE))];
-const stateLevel = level => ((level-1)%LEVELS_PER_STATE)+1;   // 1..5 inside the state
+const stateLevel = level => ((level-1)%LEVELS_PER_STATE)+1;   // 1..10 inside the state
 
 const SERVES_PER_LEVEL = 15, MAX_LIVES = 5, START_LIVES = 3;
 
 function levelConfig(level){
-  if (level <= 5)  return {slots:5,  pool:10, seconds:8, items:1};
-  if (level <= 10) return {slots:6,  pool:13, seconds:7, items:1};
-  if (level <= 20) return {slots:7,  pool:16, seconds:6, items:2};
-  if (level <= 35) return {slots:8,  pool:20, seconds:5, items:2};
+  if (level <= 10) return {slots:5,  pool:10, seconds:8, items:1};
+  if (level <= 20) return {slots:6,  pool:13, seconds:7, items:1};
+  if (level <= 40) return {slots:7,  pool:16, seconds:6, items:2};
+  if (level <= 70) return {slots:8,  pool:20, seconds:5, items:2};
   return               {slots:10, pool:25, seconds:4, items:3};
 }
 const $ = id => document.getElementById(id);
@@ -742,7 +742,7 @@ function loop(ts){
       if (t.y>1.0 && !t.dead) trayMissed(t);
     });
     // spawn: keep pressure gentle early, busier later; never flood
-    const maxTrays = S.level<=5?3 : S.level<=20?4 : 5;
+    const maxTrays = S.level<=10?3 : S.level<=40?4 : 5;
     const interval = Math.max(1700, cross*1000/maxTrays);
     if (S.running && S.trays.length<maxTrays && now-S.lastSpawn>interval){
       S.lastSpawn=now; spawnTray(now);
@@ -783,7 +783,7 @@ function foodBurst(big=false){
   }
 }
 /* ---------- candy-crush style level map ---------- */
-const MAP_LEVELS=50;
+const MAP_LEVELS=100;
 function renderMap(){
   const pr=loadProgress(), path=$("mapPath"); path.innerHTML="";
   $("homeStars").textContent=`⭐ ${Object.values(pr.stars).reduce((a,b)=>a+b,0)}`;
@@ -933,7 +933,7 @@ function startLevel(){
   S.selected=-1; S.slowUntil=S.freezeUntil=S.mercyUntil=0; S.lastSpawn=0;
   buildCounter(); hud(); show(null);
   const c=cfg();
-  showBanner(`${stateOf(S.level).icon} ${stateOf(S.level).name} — Level ${S.level}<small>State level ${stateLevel(S.level)} of 5 • ${c.pool} foods in menu • ${c.items} item${c.items>1?"s":""} per tray • serve ${SERVES_PER_LEVEL} trays</small>`,1900);
+  showBanner(`${stateOf(S.level).icon} ${stateOf(S.level).name} — Level ${S.level}<small>State level ${stateLevel(S.level)} of 10 • ${c.pool} foods in menu • ${c.items} item${c.items>1?"s":""} per tray • serve ${SERVES_PER_LEVEL} trays</small>`,1900);
   S.running=true; S.paused=false; S.lastTs=performance.now();
   cancelAnimationFrame(S.raf); S.raf=requestAnimationFrame(loop);
   setTimeout(()=>{ if(S.running && !S.paused && S.trays.length===0) spawnTray(performance.now()); },350);
