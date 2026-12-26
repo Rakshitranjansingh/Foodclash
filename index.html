@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Foodclash — Serve the Tray!</title>
+<meta name="description" content="Foodclash: a fast mobile food-matching game. Drag the right food onto the moving trays before they roll away!">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --ink:#4a2408; --cream:#fff6e5; --orange:#ff8a00; --red:#e63946; --green:#2a9d3a;
+    --steel1:#dfe6ec; --steel2:#aebac4; --belt:#5b4636;
+  }
+  html,body{ height:100%; }
+  body{
+    font-family:"Baloo 2","Comic Sans MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(180deg,#ffd98a,#ffb35c 55%,#ff8a5c);
+    color:var(--ink); overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none;
+  }
+  #app{ position:relative; width:min(100vw,480px); height:100dvh; margin:0 auto; overflow:hidden;
+        background:radial-gradient(120% 60% at 50% 0%,#fff3d6 0%,transparent 60%),
+                   linear-gradient(180deg,#ffe3ae,#ffc98a); box-shadow:0 0 40px rgba(120,50,0,.35); }
+
+  /* ---------- Top bar ---------- */
+  #topbar{ position:absolute; top:0; left:0; right:0; z-index:30; padding:8px 10px 6px;
+           background:linear-gradient(180deg,rgba(255,246,229,.97),rgba(255,246,229,.88));
+           border-bottom:3px solid #f0a840; }
+  #toprow{ display:flex; align-items:center; gap:8px; }
+  .pill{ background:#fff; border:2px solid #f0a840; border-radius:999px; padding:2px 10px;
+         font-weight:800; font-size:15px; white-space:nowrap; box-shadow:0 2px 0 #e08a1e; }
+  #levelPill{ background:var(--orange); color:#fff; border-color:#d96f00; font-size:17px; }
+  #comboPill.hot{ background:var(--red); color:#fff; border-color:#b71f2e; animation:pulse .5s infinite alternate; }
+  @keyframes pulse{ from{transform:scale(1)} to{transform:scale(1.08)} }
+  #lives{ font-size:18px; letter-spacing:1px; margin-left:auto; }
+  #pauseBtn{ width:38px; height:38px; border-radius:50%; border:2px solid #d96f00; background:#fff;
+             font-size:16px; font-weight:900; color:var(--ink); cursor:pointer; box-shadow:0 2px 0 #e08a1e; }
+  #progressWrap{ margin-top:6px; display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; }
+  #progressBar{ flex:1; height:12px; background:#ffe1b3; border:2px solid #f0a840; border-radius:999px; overflow:hidden; }
+  #progressFill{ height:100%; width:0%; background:linear-gradient(90deg,#ffb300,#ff7b00); transition:width .3s; }
+  #powerRow{ display:flex; gap:6px; margin-top:6px; }
+  .power{ flex:1; border:2px solid #c98a2e; background:#fff8ec; border-radius:12px; padding:3px 2px;
+          font:inherit; font-size:12px; font-weight:800; color:var(--ink); cursor:pointer; }
+  .power:disabled{ opacity:.38; }
+  .power.active{ background:#ffe08a; border-color:var(--orange); }
+
+  /* ---------- Play field ---------- */
+  #field{ position:absolute; inset:0; }
+  .belt{ position:absolute; top:0; bottom:0; width:27%;
+         background:repeating-linear-gradient(180deg,#6b5138 0 34px,#5b4636 34px 68px);
+         border-left:4px solid #8a6a48; border-right:4px solid #8a6a48; }
+  .belt::after{ content:""; position:absolute; inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 18%,transparent 82%,rgba(0,0,0,.28)); }
+  #beltL{ left:0; } #beltR{ right:0; }
+  #counter{ position:absolute; top:19%; bottom:4%; left:29.5%; right:29.5%; z-index:5;
+    background:linear-gradient(180deg,#fffaf0,#ffe9c4); border:3px solid #e8a13c; border-radius:20px;
+    box-shadow:inset 0 0 0 4px #fff3da, 0 6px 18px rgba(140,70,0,.25);
+    display:flex; flex-direction:column; padding:8px 6px; }
+  #counterTitle{ text-align:center; font-weight:900; font-size:13px; letter-spacing:.5px; color:#a35b00; }
+  #slots{ flex:1; display:grid; grid-template-columns:1fr 1fr; gap:6px; align-content:space-evenly; padding-top:4px; }
+  .slot{ background:#fff; border:2px dashed #f2b04e; border-radius:14px; display:flex; flex-direction:column;
+         align-items:center; justify-content:center; padding:4px 2px; cursor:grab; min-height:56px;
+         transition:transform .12s, border-color .12s, background .12s; }
+  .slot .emo{ font-size:34px; line-height:1.05; pointer-events:none; }
+  .slot .lbl{ font-size:11px; font-weight:800; pointer-events:none; }
+  .slot.selected{ border:3px solid var(--green); background:#eaffea; transform:scale(1.07); }
+  .slot.pop{ animation:pop .25s; }
+  @keyframes pop{ 40%{transform:scale(1.18)} }
+
+  /* ---------- Trays ---------- */
+  .tray{ position:absolute; width:25%; z-index:10; transform:translateX(-50%);
+    background:linear-gradient(180deg,var(--steel1),var(--steel2));
+    border:3px solid #7e8b96; border-radius:16px; padding:5px 3px 6px; text-align:center;
+    box-shadow:0 5px 10px rgba(0,0,0,.35), inset 0 2px 3px #fff; cursor:pointer; }
+  .tray .needs{ display:flex; justify-content:center; gap:3px; flex-wrap:wrap; }
+  .need{ width:38px; height:44px; background:#fff8ec; border:2px dashed #c98a2e; border-radius:10px;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .need .emo{ font-size:22px; line-height:1; }
+  .need .lbl{ font-size:8.5px; font-weight:800; }
+  .need.done{ border:2px solid var(--green); background:#e2ffe2; }
+  .tray .timer{ height:6px; margin:5px 4px 0; background:#ffffff88; border-radius:99px; overflow:hidden; }
+  .tray .timerFill{ height:100%; background:var(--green); border-radius:99px; }
+  .tray.danger{ animation:dangerFlash .35s infinite alternate; }
+  .tray.danger .timerFill{ background:var(--red); }
+  @keyframes dangerFlash{ from{box-shadow:0 0 0 2px #ffb3ba,0 5px 10px rgba(0,0,0,.35)}
+                          to{box-shadow:0 0 0 6px var(--red),0 5px 10px rgba(0,0,0,.35)} }
+  .tray.shake{ animation:shake .35s; }
+  @keyframes shake{ 20%{margin-left:-7px} 45%{margin-left:7px} 70%{margin-left:-5px} 90%{margin-left:3px} }
+  .tray.served{ animation:servedFly .45s forwards; }
+  @keyframes servedFly{ to{ transform:translateX(-50%) translateY(-46px) scale(1.12); opacity:0; } }
+  .tray.missed{ animation:missedFall .45s forwards; }
+  @keyframes missedFall{ to{ transform:translateX(-50%) translateY(70px) rotate(9deg); opacity:0; } }
+
+  #dragGhost{ position:fixed; z-index:60; pointer-events:none; font-size:46px; display:none;
+              transform:translate(-50%,-60%); filter:drop-shadow(0 8px 8px rgba(0,0,0,.35)); }
+  .floater{ position:absolute; z-index:40; font-weight:900; font-size:22px; pointer-events:none;
+            animation:floatUp 1s forwards; text-shadow:0 2px 0 #fff; }
+  @keyframes floatUp{ to{ transform:translateY(-64px); opacity:0; } }
+  #banner{ position:absolute; top:32%; left:50%; transform:translate(-50%,-50%) scale(.8); z-index:45;
+           background:rgba(74,36,8,.92); color:#ffe9bd; font-weight:900; font-size:26px; text-align:center;
+           padding:14px 22px; border-radius:20px; opacity:0; pointer-events:none; transition:.25s; max-width:88%; }
+  #banner.show{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+  #banner small{ display:block; font-size:15px; font-weight:700; color:#ffd98a; margin-top:4px; }
+
+  /* ---------- Screens ---------- */
+  .screen{ position:absolute; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center;
+           justify-content:center; text-align:center; padding:24px;
+           background:radial-gradient(100% 70% at 50% 20%,#fff3d6,#ffcf8f 70%,#ffb35c); }
+  .screen.hidden{ display:none; }
+  .logo{ font-size:56px; font-weight:900; letter-spacing:.5px; color:#c2410c;
+         text-shadow:0 3px 0 #fff,0 6px 0 #f59e0b; }
+  .tag{ font-size:17px; font-weight:700; margin:6px 0 4px; }
+  .foodsRow{ font-size:34px; margin:12px 0; letter-spacing:4px; }
+  .how{ background:#fffaf0cc; border:2px solid #f0a840; border-radius:16px; padding:12px 16px;
+        font-size:15px; font-weight:600; line-height:1.55; max-width:360px; }
+  .bigBtn{ margin-top:20px; font:inherit; font-size:24px; font-weight:900; color:#fff; cursor:pointer;
+           background:linear-gradient(180deg,#ff9a1f,#f97316); border:3px solid #c2410c; border-radius:999px;
+           padding:12px 44px; box-shadow:0 5px 0 #c2410c; }
+  .bigBtn:active{ transform:translateY(3px); box-shadow:0 2px 0 #c2410c; }
+  .ghostBtn{ margin-top:12px; font:inherit; font-size:16px; font-weight:800; cursor:pointer; color:var(--ink);
+             background:#fff; border:2px solid #e8a13c; border-radius:999px; padding:8px 26px; }
+  .stat{ font-size:20px; font-weight:800; margin-top:8px; }
+  .stars{ font-size:44px; letter-spacing:6px; margin:8px 0; }
+  #muteBtn{ position:absolute; top:10px; right:12px; z-index:55; width:42px; height:42px; border-radius:50%;
+            border:2px solid #e8a13c; background:#fff; font-size:19px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="field">
+    <div class="belt" id="beltL"></div>
+    <div class="belt" id="beltR"></div>
+    <div id="counter">
+      <div id="counterTitle">🍽️ COUNTER — drag food to a tray!</div>
+      <div id="slots"></div>
+    </div>
+  </div>
+
+  <div id="topbar">
+    <div id="toprow">
+      <span class="pill" id="levelPill">⭐ Level 1</span>
+      <span class="pill" id="scorePill">🏆 0</span>
+      <span class="pill" id="comboPill">🔥 x0</span>
+      <span id="lives">❤️❤️❤️</span>
+      <button id="pauseBtn" aria-label="Pause">⏸</button>
+    </div>
+    <div id="progressWrap">
+      <span id="progressText">Served 0/15</span>
+      <div id="progressBar"><div id="progressFill"></div></div>
+      <span id="nextText">Next: Level 2</span>
+    </div>
+    <div id="powerRow">
+      <button class="power" id="powSlow">🐢 Slow <b>0</b></button>
+      <button class="power" id="powFreeze">🧊 Freeze <b>0</b></button>
+      <button class="power" id="powAuto">🤖 Auto <b>0</b></button>
+      <button class="power" id="powLife">💖 Life <b>0</b></button>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+  <div id="dragGhost"></div>
+
+  <!-- Start -->
+  <div class="screen" id="startScreen">
+    <button id="muteBtn" aria-label="Sound on/off">🔊</button>
+    <div class="logo">🍛 Foodclash</div>
+    <div class="tag">Trays are rolling! Serve them before they escape!</div>
+    <div class="foodsRow">🫓🍚🍲🥘🥟🍩🥛</div>
+    <div class="how">
+      👆 <b>Drag</b> food from the counter onto a tray — or <b>tap food, then tap tray</b>.<br>
+      ✅ Correct serve: <b>+10</b> per item &nbsp;•&nbsp; ❌ Wrong food: <b>−5</b>, combo breaks<br>
+      💔 A tray that rolls away costs <b>1 life</b>. You start with <b>3 ❤️</b>.<br>
+      🔥 5 serves in a row = <b>DOUBLE points</b> until a mistake!<br>
+      🎁 Every 10 serves earns a power-up. Finish a level to win a ❤️ back (max 5).<br>
+      🏁 Serve <b>15 trays</b> to clear each level. It only gets faster!
+    </div>
+    <div class="stat" id="highStart"></div>
+    <button class="bigBtn" id="playBtn">▶ PLAY</button>
+  </div>
+
+  <!-- Pause -->
+  <div class="screen hidden" id="pauseScreen">
+    <div class="logo" style="font-size:42px">⏸ Paused</div>
+    <div class="stat" id="pauseStat"></div>
+    <button class="bigBtn" id="resumeBtn">▶ Resume</button>
+    <button class="ghostBtn" id="restartBtn">↻ Restart game</button>
+    <button class="ghostBtn" id="quitBtn">🏠 Home</button>
+  </div>
+
+  <!-- Level complete -->
+  <div class="screen hidden" id="levelScreen">
+    <div class="logo" style="font-size:42px" id="levelTitle">🎉 Level 1 Clear!</div>
+    <div class="stars" id="levelStars">⭐⭐⭐</div>
+    <div class="stat" id="levelStat"></div>
+    <div class="how" id="levelNext" style="margin-top:14px"></div>
+    <button class="bigBtn" id="nextBtn">Next Level ▶</button>
+  </div>
+
+  <!-- Game over -->
+  <div class="screen hidden" id="overScreen">
+    <div class="logo" style="font-size:46px">💔 Game Over</div>
+    <div class="foodsRow">🍽️</div>
+    <div class="stat" id="overStat"></div>
+    <div class="stat" id="overHigh"></div>
+    <button class="bigBtn" id="againBtn">↻ Play Again</button>
+    <button class="ghostBtn" id="homeBtn">🏠 Home</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Foodclash =================
+   Rules recap (also shown on the start screen):
+   - Correct item +10 (x2 while combo-hot), wrong item -5 and combo reset.
+   - Tray leaves unserved = -1 life, combo reset, brief mercy slow-down.
+   - Start 3 lives, max 5. +1 life for clearing a level, extra-life power-up,
+     and every 500 points. Game over at 0 lives.
+   - Clear a level by serving 15 trays. Speed +5% every 10 serves in a level.
+   - Power-ups earned every 10 serves (random), stored as buttons.
+================================================ */
+const FOODS = [
+  {id:"roti",  emo:"🫓", lbl:"Roti"},
+  {id:"rice",  emo:"🍚", lbl:"Rice"},
+  {id:"dal",   emo:"🍲", lbl:"Dal"},
+  {id:"sabzi", emo:"🥘", lbl:"Sabzi"},
+  {id:"idli",  emo:"🍙", lbl:"Idli"},
+  {id:"dosa",  emo:"🥞", lbl:"Dosa"},
+  {id:"samosa",emo:"🥟", lbl:"Samosa"},
+  {id:"jalebi",emo:"🍩", lbl:"Jalebi"},
+  {id:"laddoo",emo:"🟠", lbl:"Laddoo"},
+  {id:"lassi", emo:"🥛", lbl:"Lassi"},
+];
+const SERVES_PER_LEVEL = 15, MAX_LIVES = 5, START_LIVES = 3;
+
+function levelConfig(level){
+  if (level <= 5)  return {foods:5,  seconds:8, items:1};
+  if (level <= 10) return {foods:6,  seconds:7, items:1};
+  if (level <= 20) return {foods:7,  seconds:6, items:2};
+  if (level <= 35) return {foods:8,  seconds:5, items:2};
+  return               {foods:10, seconds:4, items:3};
+}
+const $ = id => document.getElementById(id);
+const app=$("app"), field=$("field"), slotsEl=$("slots"), banner=$("banner"), ghost=$("dragGhost");
+
+let S = null; // game state
+function freshState(){
+  return { level:1, score:0, combo:0, lives:START_LIVES, served:0, servedTotal:0,
+           mistakes:0, missed:0, levelMistakes:0, levelMissed:0, nextLifeAt:500,
+           trays:[], slots:[], selected:-1, running:false, paused:false,
+           slowUntil:0, freezeUntil:0, mercyUntil:0, speedBoost:1, spawnSide:0,
+           lastSpawn:0, lastTs:0, raf:0,
+           powers:{slow:0, freeze:0, auto:0, life:0} };
+}
+const cfg = () => levelConfig(S.level);
+const menu = () => FOODS.slice(0, cfg().foods);
+const rand = a => a[Math.floor(Math.random()*a.length)];
+
+/* ---------- sound (tiny WebAudio beeps) ---------- */
+let audioCtx=null, muted = localStorage.getItem("foodclashMuted")==="1";
+function beep(freq, dur=0.12, type="sine", vol=0.15){
+  if (muted) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+const sfx = {
+  good:()=>{beep(660,.1); setTimeout(()=>beep(880,.12),70);},
+  bad:()=>beep(160,.22,"sawtooth",.12),
+  miss:()=>{beep(300,.2,"triangle",.18); setTimeout(()=>beep(180,.3,"triangle",.18),140);},
+  level:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110)),
+  power:()=>{beep(990,.1); setTimeout(()=>beep(1320,.14),80);},
+  over:()=>[440,349,262].forEach((f,i)=>setTimeout(()=>beep(f,.28,"triangle",.16),i*200)),
+};
+$("muteBtn").textContent = muted ? "🔇" : "🔊";
+$("muteBtn").onclick = e => { muted=!muted; localStorage.setItem("foodclashMuted", muted?"1":"0");
+                              e.target.textContent = muted?"🔇":"🔊"; };
+
+/* ---------- HUD ---------- */
+function hud(){
+  $("levelPill").textContent = "⭐ Level " + S.level;
+  $("scorePill").textContent = "🏆 " + S.score;
+  const hot = S.combo >= 5;
+  $("comboPill").textContent = "🔥 x" + S.combo + (hot ? " 2x!" : "");
+  $("comboPill").classList.toggle("hot", hot);
+  $("lives").textContent = "❤️".repeat(Math.max(0,S.lives)) + "🤍".repeat(Math.max(0,START_LIVES-S.lives));
+  $("progressText").textContent = `Served ${S.served}/${SERVES_PER_LEVEL}`;
+  $("progressFill").style.width = (S.served/SERVES_PER_LEVEL*100) + "%";
+  $("nextText").textContent = "Next: Level " + (S.level+1);
+  const now = performance.now();
+  const setPow = (id,key,label,active) => { const b=$(id);
+    b.innerHTML = `${label} <b>${S.powers[key]}</b>`; b.disabled = S.powers[key]<=0;
+    b.classList.toggle("active", !!active); };
+  setPow("powSlow","slow","🐢 Slow", now<S.slowUntil);
+  setPow("powFreeze","freeze","🧊 Freeze", now<S.freezeUntil);
+  setPow("powAuto","auto","🤖 Auto", false);
+  setPow("powLife","life","💖 Life", false);
+}
+let bannerTimer=0;
+function showBanner(html, ms=1600){
+  banner.innerHTML = html; banner.classList.add("show");
+  clearTimeout(bannerTimer); bannerTimer=setTimeout(()=>banner.classList.remove("show"), ms);
+}
+function floater(x,y,text,color){
+  const el=document.createElement("div"); el.className="floater"; el.textContent=text;
+  el.style.left=x+"px"; el.style.top=y+"px"; el.style.color=color; app.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+
+/* ---------- centre counter ---------- */
+function neededFoodIds(){
+  const set=new Set();
+  S.trays.forEach(t=>t.needs.forEach(n=>{ if(!n.done) set.add(n.food.id); }));
+  return set;
+}
+function refillSlot(i){
+  // Prefer a food some tray still needs, so the counter always helps.
+  const need=[...neededFoodIds()];
+  const pool = (need.length && Math.random()<0.65)
+    ? menu().filter(f=>need.includes(f.id)) : menu();
+  S.slots[i] = rand(pool.length?pool:menu());
+  renderSlot(i, true);
+}
+function renderSlot(i, pop=false){
+  let el = slotsEl.children[i];
+  if (!el){
+    el=document.createElement("div"); el.className="slot"; el.dataset.i=i;
+    el.innerHTML='<div class="emo"></div><div class="lbl"></div>';
+    slotsEl.appendChild(el); attachSlotPointer(el);
+  }
+  el.querySelector(".emo").textContent = S.slots[i].emo;
+  el.querySelector(".lbl").textContent = S.slots[i].lbl;
+  el.classList.toggle("selected", S.selected===i);
+  if (pop){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+}
+function buildCounter(){
+  slotsEl.innerHTML=""; S.slots=[];
+  const n = cfg().foods;                       // 5..10 slots, grows with level
+  for (let i=0;i<n;i++){ S.slots.push(rand(menu())); renderSlot(i); }
+}
+function ensureCentreHas(food){
+  if (S.slots.some(f=>f.id===food.id)) return;
+  const need=neededFoodIds();
+  let idx = S.slots.findIndex(f=>!need.has(f.id));       // replace a useless slot
+  if (idx<0) idx = Math.floor(Math.random()*S.slots.length);
+  S.slots[idx]=food; renderSlot(idx,true);
+}
+
+/* ---------- trays ---------- */
+function spawnTray(now){
+  const c=cfg(), side = (S.spawnSide++ % 2 === 0) ? "L" : "R";
+  const picks=[]; const pool=[...menu()];
+  for (let i=0;i<c.items;i++) picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  picks.forEach(ensureCentreHas);                        // guarantee: centre has what's needed
+  const el=document.createElement("div"); el.className="tray";
+  el.innerHTML = `<div class="needs">${picks.map(f=>
+      `<div class="need" data-food="${f.id}"><div class="emo">${f.emo}</div><div class="lbl">${f.lbl}</div></div>`).join("")}
+    </div><div class="timer"><div class="timerFill" style="width:100%"></div></div>`;
+  field.appendChild(el);
+  const tray={ el, side, needs:picks.map(food=>({food,done:false})), y:-0.16, dead:false };
+  el.addEventListener("pointerdown", e=>{ e.preventDefault(); onTrayTap(tray); });
+  S.trays.push(tray); positionTray(tray);
+}
+function positionTray(t){
+  const h=app.clientHeight;
+  t.el.style.left = (t.side==="L" ? 13.5 : 86.5) + "%";
+  t.el.style.top  = (t.y*h) + "px";
+  const remain = Math.max(0, Math.min(1, (1.02-t.y)/1.18));
+  t.el.querySelector(".timerFill").style.width = (remain*100)+"%";
+  t.el.classList.toggle("danger", t.y>0.72 && !t.dead);
+}
+function removeTray(t, cls){
+  t.dead=true; t.el.classList.add(cls);
+  setTimeout(()=>t.el.remove(), 470);
+  S.trays = S.trays.filter(x=>x!==t);
+}
+
+/* ---------- serving ---------- */
+function serve(slotIdx, tray){
+  if (!S.running || S.paused || tray.dead) return;
+  const food=S.slots[slotIdx];
+  const need=tray.needs.find(n=>!n.done && n.food.id===food.id);
+  const r=tray.el.getBoundingClientRect(), ar=app.getBoundingClientRect();
+  if (need){
+    need.done=true;
+    tray.el.querySelector(`.need[data-food="${food.id}"]:not(.done)`)?.classList.add("done");
+    const pts = 10 * (S.combo>=5 ? 2 : 1);
+    S.score+=pts; S.combo++;
+    floater(r.left-ar.left+10, r.top-ar.top-6, "+"+pts, "#2a9d3a"); sfx.good();
+    refillSlot(slotIdx);
+    if (S.combo===5) showBanner("🔥 COMBO x5<small>Double points until a mistake!</small>");
+    checkLifeMilestone();
+    if (tray.needs.every(n=>n.done)) trayServed(tray);
+  } else {
+    S.score=Math.max(0,S.score-5); S.combo=0; S.mistakes++; S.levelMistakes++;
+    tray.el.classList.remove("shake"); void tray.el.offsetWidth; tray.el.classList.add("shake");
+    floater(r.left-ar.left+10, r.top-ar.top-6, "−5 ❌", "#e63946"); sfx.bad();
+    if (navigator.vibrate) navigator.vibrate(60);
+  }
+  S.selected=-1; S.slots.forEach((_,i)=>renderSlot(i)); hud();
+}
+function trayServed(tray){
+  const r=tray.el.getBoundingClientRect(), ar=app.getBoundingClientRect();
+  floater(r.left-ar.left, r.top-ar.top-14, "Served! 🎉", "#f97316");
+  removeTray(tray,"served");
+  S.served++; S.servedTotal++;
+  if (S.servedTotal % 10 === 0){
+    S.speedBoost *= 1.05;                                  // slightly faster every 10 serves
+    const key=rand(["slow","freeze","auto","life"]);
+    S.powers[key]++; sfx.power();
+    showBanner(`🎁 Power-up earned!<small>${{slow:"🐢 Slow roller",freeze:"🧊 Freeze",auto:"🤖 Auto-serve",life:"💖 Extra life"}[key]} — tap its button to use</small>`);
+  }
+  hud();
+  if (S.served >= SERVES_PER_LEVEL) levelComplete();
+}
+function trayMissed(tray){
+  removeTray(tray,"missed");
+  S.lives--; S.combo=0; S.missed++; S.levelMissed++;
+  S.mercyUntil = performance.now()+3000;                   // brief slow-down after a lost life
+  sfx.miss(); if (navigator.vibrate) navigator.vibrate([80,40,80]);
+  showBanner(S.lives>0 ? `💔 Tray escaped!<small>${S.lives} ${S.lives===1?"life":"lives"} left — rollers slow down briefly</small>`
+                       : "💔 Last life lost!", 1500);
+  hud();
+  if (S.lives<=0) gameOver();
+}
+function checkLifeMilestone(){
+  while (S.score >= S.nextLifeAt){
+    S.nextLifeAt += 500;
+    if (S.lives < MAX_LIVES){ S.lives++; showBanner("💖 +1 Life!<small>500-point milestone</small>"); sfx.power(); }
+  }
+}
+
+/* ---------- input: drag + tap-tap ---------- */
+function attachSlotPointer(el){
+  el.addEventListener("pointerdown", e=>{
+    if (!S.running || S.paused) return;
+    e.preventDefault();
+    const i=+el.dataset.i, startX=e.clientX, startY=e.clientY;
+    let dragging=false;
+    const move=ev=>{
+      if (!dragging && Math.hypot(ev.clientX-startX, ev.clientY-startY)>12){
+        dragging=true; ghost.textContent=S.slots[i].emo; ghost.style.display="block";
+      }
+      if (dragging){ ghost.style.left=ev.clientX+"px"; ghost.style.top=ev.clientY+"px"; }
+    };
+    const up=ev=>{
+      document.removeEventListener("pointermove",move);
+      document.removeEventListener("pointerup",up);
+      ghost.style.display="none";
+      if (dragging){
+        const t=S.trays.find(t=>{ const r=t.el.getBoundingClientRect();
+          return ev.clientX>=r.left-14 && ev.clientX<=r.right+14 && ev.clientY>=r.top-14 && ev.clientY<=r.bottom+14; });
+        if (t) serve(i,t);
+      } else {                                   // tap: select / deselect
+        S.selected = (S.selected===i ? -1 : i);
+        S.slots.forEach((_,j)=>renderSlot(j)); beep(520,.06);
+      }
+    };
+    document.addEventListener("pointermove",move);
+    document.addEventListener("pointerup",up);
+  });
+}
+function onTrayTap(tray){
+  if (S.selected>=0) serve(S.selected, tray);
+}
+
+/* ---------- power-ups ---------- */
+$("powSlow").onclick=()=>{ if(S.powers.slow>0 && S.running && !S.paused){
+  S.powers.slow--; S.slowUntil=performance.now()+8000; showBanner("🐢 Slow roller!<small>Half speed for 8 seconds</small>"); sfx.power(); hud(); }};
+$("powFreeze").onclick=()=>{ if(S.powers.freeze>0 && S.running && !S.paused){
+  S.powers.freeze--; S.freezeUntil=performance.now()+4000; showBanner("🧊 Frozen!<small>Trays stop for 4 seconds</small>"); sfx.power(); hud(); }};
+$("powLife").onclick=()=>{ if(S.powers.life>0 && S.running && !S.paused){
+  if (S.lives>=MAX_LIVES){ showBanner("💖 Lives already full!<small>Save it for later</small>"); return; }
+  S.powers.life--; S.lives++; showBanner("💖 +1 Life!"); sfx.power(); hud(); }};
+$("powAuto").onclick=()=>{ if(S.powers.auto>0 && S.running && !S.paused && S.trays.length){
+  S.powers.auto--;
+  const tray=[...S.trays].sort((a,b)=>b.y-a.y)[0];       // most urgent tray
+  tray.needs.forEach(n=>{ if(!n.done){ n.done=true; S.score+=10*(S.combo>=5?2:1); S.combo++; }});
+  tray.el.querySelectorAll(".need").forEach(n=>n.classList.add("done"));
+  showBanner("🤖 Auto-served!"); sfx.power(); checkLifeMilestone(); trayServed(tray); hud(); }};
+
+/* ---------- main loop ---------- */
+function loop(ts){
+  if (!S.running) return;
+  const dt=Math.min(0.05,(ts-S.lastTs)/1000||0); S.lastTs=ts;
+  if (!S.paused){
+    const now=ts;
+    let speedFactor=S.speedBoost;
+    if (now<S.freezeUntil) speedFactor=0;
+    else { if (now<S.slowUntil) speedFactor*=0.5; if (now<S.mercyUntil) speedFactor*=0.55; }
+    const cross=cfg().seconds;
+    [...S.trays].forEach(t=>{
+      t.y += dt*speedFactor*1.18/cross;
+      positionTray(t);
+      if (t.y>1.0 && !t.dead) trayMissed(t);
+    });
+    // spawn: keep pressure gentle early, busier later; never flood
+    const maxTrays = S.level<=5?3 : S.level<=20?4 : 5;
+    const interval = Math.max(1400, cross*1000/maxTrays*0.92);
+    if (S.running && S.trays.length<maxTrays && now-S.lastSpawn>interval){
+      S.lastSpawn=now; spawnTray(now);
+    }
+    if (now<S.slowUntil || now<S.freezeUntil) hud();      // refresh active states
+  }
+  S.raf=requestAnimationFrame(loop);
+}
+
+/* ---------- flow ---------- */
+function show(id){ ["startScreen","pauseScreen","levelScreen","overScreen"]
+  .forEach(s=>$(s).classList.toggle("hidden", s!==id)); }
+function clearTrays(){ S.trays.forEach(t=>t.el.remove()); S.trays=[]; }
+function startLevel(){
+  clearTrays(); S.served=0; S.levelMistakes=0; S.levelMissed=0; S.speedBoost=1;
+  S.selected=-1; S.slowUntil=S.freezeUntil=S.mercyUntil=0; S.lastSpawn=0;
+  buildCounter(); hud(); show(null);
+  const c=cfg();
+  showBanner(`⭐ Level ${S.level}<small>${c.foods} foods • ${c.items} item${c.items>1?"s":""} per tray • serve ${SERVES_PER_LEVEL} trays</small>`,1900);
+  S.running=true; S.paused=false; S.lastTs=performance.now();
+  cancelAnimationFrame(S.raf); S.raf=requestAnimationFrame(loop);
+  setTimeout(()=>{ if(S.running && !S.paused && S.trays.length===0) spawnTray(performance.now()); },350);
+}
+function startGame(){ S=freshState(); startLevel(); }
+function levelComplete(){
+  S.running=false; cancelAnimationFrame(S.raf); sfx.level();
+  const stars = (S.levelMissed===0 && S.levelMistakes<=2) ? 3 : (S.levelMissed<=1 ? 2 : 1);
+  let lifeNote="";
+  if (S.lives<MAX_LIVES){ S.lives++; lifeNote=" • 💖 +1 life!"; }
+  $("levelTitle").textContent=`🎉 Level ${S.level} Clear!`;
+  $("levelStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  $("levelStat").innerHTML=`🏆 Score ${S.score} &nbsp;•&nbsp; ❤️ ${S.lives} lives${lifeNote}`;
+  const n=levelConfig(S.level+1);
+  $("levelNext").innerHTML=`<b>Next: Level ${S.level+1}</b><br>${n.foods} foods on the counter • ${n.items} item${n.items>1?"s":""} per tray • trays cross in ~${n.seconds}s`;
+  saveHigh(); show("levelScreen"); hud();
+}
+function gameOver(){
+  S.running=false; cancelAnimationFrame(S.raf); sfx.over();
+  const high=saveHigh();
+  $("overStat").innerHTML=`⭐ Reached Level ${S.level}<br>🏆 Score ${S.score} • 🍽️ ${S.servedTotal} trays served`;
+  $("overHigh").textContent = (S.score>=high && S.score>0) ? "🏅 New high score!" : `🏅 High score: ${high}`;
+  show("overScreen");
+}
+function saveHigh(){
+  const high=Math.max(S.score, +(localStorage.getItem("foodclashHigh")||0));
+  localStorage.setItem("foodclashHigh", high); return high;
+}
+$("playBtn").onclick=startGame;
+$("againBtn").onclick=startGame;
+$("restartBtn").onclick=startGame;
+$("nextBtn").onclick=()=>{ S.level++; startLevel(); };
+$("homeBtn").onclick=()=>{ show("startScreen"); refreshHigh(); };
+$("quitBtn").onclick=()=>{ S.running=false; cancelAnimationFrame(S.raf); clearTrays(); show("startScreen"); refreshHigh(); };
+$("pauseBtn").onclick=()=>{ if(!S || !S.running) return; S.paused=true;
+  $("pauseStat").innerHTML=`⭐ Level ${S.level} • 🏆 ${S.score} • ❤️ ${S.lives}<br>Served ${S.served}/${SERVES_PER_LEVEL} this level`;
+  show("pauseScreen"); };
+$("resumeBtn").onclick=()=>{ S.paused=false; S.lastTs=performance.now(); show(null); };
+document.addEventListener("visibilitychange",()=>{ if(document.hidden && S && S.running && !S.paused) $("pauseBtn").click(); });
+function refreshHigh(){
+  const high=+(localStorage.getItem("foodclashHigh")||0);
+  $("highStart").textContent = high>0 ? `🏅 High score: ${high}` : "";
+}
+S=freshState(); buildCounter(); hud(); refreshHigh();
+</script>
+</body>
+</html>
