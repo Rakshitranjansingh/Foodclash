@@ -52,7 +52,7 @@
   .belt::after{ content:""; position:absolute; inset:0;
     background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 18%,transparent 82%,rgba(0,0,0,.28)); }
   #beltL{ left:0; } #beltR{ right:0; }
-  #counter{ position:absolute; top:19%; bottom:4%; left:29.5%; right:29.5%; z-index:5;
+  #counter{ position:absolute; top:27%; bottom:4%; left:29.5%; right:29.5%; z-index:5;
     background:linear-gradient(180deg,#fffaf0,#ffe9c4); border:3px solid #e8a13c; border-radius:20px;
     box-shadow:inset 0 0 0 4px #fff3da, 0 6px 18px rgba(140,70,0,.25);
     display:flex; flex-direction:column; padding:8px 6px; }
@@ -96,7 +96,7 @@
   .floater{ position:absolute; z-index:40; font-weight:900; font-size:22px; pointer-events:none;
             animation:floatUp 1s forwards; text-shadow:0 2px 0 #fff; }
   @keyframes floatUp{ to{ transform:translateY(-64px); opacity:0; } }
-  #banner{ position:absolute; top:24%; left:50%; transform:translate(-50%,-50%) scale(.8); z-index:45;
+  #banner{ position:absolute; top:21%; left:50%; transform:translate(-50%,-50%) scale(.8); z-index:45;
            background:rgba(74,36,8,.92); color:#ffe9bd; font-weight:900; font-size:26px; text-align:center;
            padding:10px 18px; border-radius:18px; opacity:0; pointer-events:none; transition:.25s; max-width:88%; }
   #banner.show{ opacity:1; transform:translate(-50%,-50%) scale(1); }
@@ -469,8 +469,10 @@ function neededFoodIds(){
 function refillSlot(i){
   // Prefer a food some tray still needs, so the counter always helps.
   const need=[...neededFoodIds()];
-  const pool = (need.length && Math.random()<0.65)
+  let pool = (need.length && Math.random()<0.65)
     ? menu().filter(f=>need.includes(f.id)) : menu();
+  const fresh = pool.filter(f=>!S.slots.some((s,j)=>j!==i && s.id===f.id));
+  if (fresh.length) pool = fresh;
   S.slots[i] = rand(pool.length?pool:menu());
   renderSlot(i, true);
 }
@@ -489,7 +491,8 @@ function renderSlot(i, pop=false){
 function buildCounter(){
   slotsEl.innerHTML=""; S.slots=[];
   const n = cfg().slots;                       // 5..10 counter slots, grows with level
-  for (let i=0;i<n;i++){ S.slots.push(rand(menu())); renderSlot(i); }
+  for (let i=0;i<n;i++){ const fresh=menu().filter(f=>!S.slots.some(s=>s.id===f.id));
+    S.slots.push(rand(fresh.length?fresh:menu())); renderSlot(i); }
 }
 function ensureCentreHas(food){
   if (S.slots.some(f=>f.id===food.id)) return;
@@ -764,7 +767,7 @@ $("rulesModal").addEventListener("click",e=>{ if(e.target.id==="rulesModal") $("
 
 /* ---------- attempt lives (Candy-Crush style) ----------
    Failing a level costs 1 heart. Hearts refill 1 every 30 minutes, max 5. */
-const MAX_HEARTS=5, REFILL_MS=30*60*1000;
+const MAX_HEARTS=5, REFILL_MS=15*60*1000;
 function loadHearts(){
   const pr=loadProgress();
   let h=pr.hearts||{count:MAX_HEARTS, since:Date.now()};
@@ -795,7 +798,7 @@ function renderHearts(){
 setInterval(()=>{ if(!$("startScreen").classList.contains("hidden")) renderHearts(); },1000);
 function canPlay(){
   if (loadHearts().count>0) return true;
-  showBanner("💔 Hearts khatam!<small>Har 30 minute mein 1 heart refill hota hai</small>",2600);
+  showBanner("💔 Hearts khatam!<small>Har 15 minute mein 1 heart refill hota hai</small>",2600);
   renderHearts(); return false;
 }
 /* ---------- daily challenge + reward chest ---------- */
