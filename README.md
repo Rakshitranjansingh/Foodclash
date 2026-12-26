@@ -33,6 +33,17 @@ before it escapes!
 You start with **3 lives** (max 5). Mistakes cost points, not lives —
 lives are only lost when a tray escapes, so one slip never ends a run.
 
+## Engagement features
+
+- 👑 **VIP trays** — ~12% of trays are golden VIP trays: 30% faster, but
+  **3x points** per item plus a **+50 bonus** when served.
+- 🌋 **Fever mode** — combo x10 turns the screen fiery with **triple
+  points** (combo x5 is double) until a mistake or a missed tray.
+- 🎯 **Daily challenge** — a new mission every day (serve 30/50 trays,
+  serve 3 VIPs, clear 2 levels, or hit Fever). Completing it unlocks a
+  🎁 **reward chest** on the home screen with +1 of every power-up.
+  Power-ups are saved on the device between sessions.
+
 ## Power-ups
 
 Earned every 10 serves, stored as buttons in the top bar:
