@@ -251,6 +251,19 @@
   #refreshBtn img{ width:26px; height:26px; border-radius:50%; display:block; }
   #counterTitle{ text-align:center; }
   #dailyCard img{ width:40px; height:40px; border-radius:50%; }
+  #dailyModal{ position:absolute; inset:0; z-index:60; background:rgba(60,25,0,.55);
+    display:flex; align-items:center; justify-content:center; padding:20px; }
+  #dailyModal.hidden{ display:none; }
+  #dailyBox{ background:linear-gradient(180deg,#fff8ea,#ffe9c4); border:4px solid #f0a840;
+    border-radius:24px; padding:22px 20px; width:min(92vw,360px); text-align:center;
+    box-shadow:0 14px 40px rgba(90,40,0,.45); }
+  #dailyBox h2{ font-size:26px; margin-bottom:10px; }
+  #dailyMission{ font-size:19px; font-weight:800; margin-bottom:12px; }
+  #dailyBarWrap{ height:16px; background:#f3ddba; border-radius:999px; overflow:hidden; border:2px solid #f0a840; }
+  #dailyBar{ height:100%; width:0; background:linear-gradient(90deg,#ffb300,#e63946); transition:width .4s; }
+  #dailyProg{ font-weight:800; margin:8px 0 4px; }
+  #dailyReward{ color:#8a5a12; font-weight:700; margin-bottom:14px; }
+  #dailyClaimBtn:disabled{ opacity:.45; }
   .iconBtn img{ width:30px; height:30px; border-radius:50%; display:block; margin:auto; }
   #pauseBtn img{ width:26px; height:26px; border-radius:50%; display:block; margin:auto; }
 </style>
@@ -298,6 +311,7 @@
         <span class="pill" id="homeStars">⭐ 0</span>
         <span class="pill" id="homeHearts">❤️ 5/5</span>
         <span class="pill" id="highStart">🏅 0</span>
+        <span class="pill" id="homeCoins">🪙 0</span>
         <div id="homeIcons">
           <button class="iconBtn" id="infoBtn" aria-label="How to play"></button>
           <button class="iconBtn" id="muteBtn" aria-label="Sound on/off"></button>
@@ -308,6 +322,19 @@
     <div id="mapScroll"><div id="mapPath"></div></div>
     <button id="dailyCard" aria-label="Daily challenge"></button>
     <button id="playBtn">▶ Play</button>
+  </div>
+
+  <!-- Daily target -->
+  <div id="dailyModal" class="hidden">
+    <div id="dailyBox">
+      <h2>🎯 Aaj ka Target</h2>
+      <div id="dailyMission"></div>
+      <div id="dailyBarWrap"><div id="dailyBar"></div></div>
+      <div id="dailyProg"></div>
+      <div id="dailyReward">🎁 Reward: 🪙 random coins + ❤️ life / power-up</div>
+      <button class="bigBtn" id="dailyClaimBtn">Claim Reward 🎁</button>
+      <button class="ghostBtn" id="dailyCloseBtn">Band karo</button>
+    </div>
   </div>
 
   <!-- Rules (behind the i icon) -->
@@ -324,7 +351,7 @@
         🇮🇳 10 states × 10 levels = 100 levels — har state ka apna khana!<br>
         👑 <b>VIP tray</b> sunehri hoti hai — tez, lekin <b>3x points + 50 bonus</b>!<br>
         🌋 Combo x10 = <b>FEVER mode</b>, triple points!<br>
-        🎯 Roz ka <b>daily challenge</b> pura karo, 🎁 chest mein power-ups pao!
+        🎯 Roz ka <b>daily target</b> pura karo, 🎁 random coins + life/power-up pao!
       </div>
       <button class="bigBtn" id="rulesCloseBtn">Got it! ▶</button>
     </div>
@@ -988,18 +1015,43 @@ function renderDaily(){
   el.innerHTML = `<img src="${(window.FOOD_ICONS||{}).ui_target||""}" alt="">` +
     `<span class="dailyBadge">${d.claimed?"✓":Math.min(d.progress,m.target)+"/"+m.target}</span>`;
 }
-$("dailyCard").onclick=()=>{
+function renderCoins(){ const pr=loadProgress(); $("homeCoins").textContent="🪙 "+(pr.coins||0); }
+function openDaily(){
   const d=loadDaily(), m=DAILY_MISSIONS[d.mission];
-  if (d.claimed){ showBanner("✅ Daily challenge done<small>Kal naya mission aayega</small>"); return; }
-  if (d.progress<m.target){ showBanner(`🎯 Daily Challenge<small>${m.label} (${d.progress}/${m.target})</small>`,2400); return; }
+  $("dailyMission").textContent=m.label;
+  const pct=Math.min(100,Math.round(d.progress/m.target*100));
+  $("dailyBar").style.width=pct+"%";
+  $("dailyProg").textContent=d.claimed?"✅ Complete — kal naya target aayega":
+    Math.min(d.progress,m.target)+" / "+m.target+" ho gaya ("+pct+"%)";
+  const btn=$("dailyClaimBtn");
+  btn.disabled=d.claimed||d.progress<m.target;
+  btn.textContent=d.claimed?"Reward mil gaya ✅":(d.progress>=m.target?"Claim Reward 🎁":"Target pura karo pehle 🎯");
+  $("dailyModal").classList.remove("hidden");
+}
+$("dailyCard").onclick=openDaily;
+$("dailyCloseBtn").onclick=()=>$("dailyModal").classList.add("hidden");
+$("dailyModal").onclick=e=>{ if(e.target.id==="dailyModal") $("dailyModal").classList.add("hidden"); };
+$("dailyClaimBtn").onclick=()=>{
+  const d=loadDaily(), m=DAILY_MISSIONS[d.mission];
+  if (d.claimed||d.progress<m.target) return;
   d.claimed=true; localStorage.setItem("foodclashDaily", JSON.stringify(d));
   const pr=loadProgress(); pr.powers=Object.assign({slow:0,freeze:0,auto:0,life:0},pr.powers);
-  ["slow","freeze","auto","life"].forEach(k=>pr.powers[k]++);
+  const coins=[50,50,100,100,150,200,300][Math.floor(Math.random()*7)];
+  pr.coins=(pr.coins||0)+coins;
+  let lifeTxt;
+  if (Math.random()<0.5){ // +1 heart (attempt life)
+    pr.hearts=pr.hearts||{count:MAX_HEARTS,since:Date.now()};
+    if (pr.hearts.count<MAX_HEARTS){ pr.hearts.count++; lifeTxt="❤️ +1 heart"; }
+    else { pr.coins+=50; lifeTxt="🪙 +50 extra (hearts full the)"; }
+  } else { pr.powers.life++; lifeTxt="💖 +1 extra-life power-up"; }
+  const pw=["slow","freeze","auto"][Math.floor(Math.random()*3)]; pr.powers[pw]++;
+  const pwTxt={slow:"🐢 Slow +1",freeze:"🧊 Freeze +1",auto:"🤖 Auto-serve +1"}[pw];
   localStorage.setItem("foodclashProgress", JSON.stringify(pr));
   if (S) S.powers=pr.powers;
+  $("dailyModal").classList.add("hidden");
   foodBurst(true); sfx.level();
-  showBanner("🎁 Chest khula!<small>🐢+1 🧊+1 🤖+1 💖+1 power-ups mile</small>",2400);
-  renderDaily(); hud();
+  showBanner(`🎁 Reward mila!<small>🪙 +${coins} coins • ${lifeTxt} • ${pwTxt}</small>`,3000);
+  renderDaily(); renderCoins(); renderHearts(); hud();
 };
 
 /* ---------- flow ---------- */
@@ -1084,7 +1136,7 @@ $("resumeBtn").onclick=()=>{ S.paused=false; S.lastTs=performance.now(); show(nu
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && S && S.running && !S.paused) $("pauseBtn").click(); });
 function refreshHigh(){
   const high=+(localStorage.getItem("foodclashHigh")||0), pr=loadProgress();
-  $("highStart").innerHTML = uiIcon("trophy")+" "+high; renderMap(); renderDaily(); renderHearts();
+  $("highStart").innerHTML = uiIcon("trophy")+" "+high; renderMap(); renderDaily(); renderHearts(); renderCoins();
   $("playBtn").textContent = pr.unlocked>1 ? `▶ Level ${Math.min(pr.unlocked,MAP_LEVELS)}` : "▶ Play";
 }
 $("refreshBtn").innerHTML=uiIcon("refresh");
