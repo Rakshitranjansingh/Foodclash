@@ -115,7 +115,7 @@ function resolveMatches(){
   if(biggest>=5){ bigWord(Math.random()<0.5?"AWESOME!":"EXCELLENT!"); say(biggest>=5?"Awesome!":""); buzz([60,40,120]); sfx.fever(); }
   else if(biggest===4){ bigWord("GREAT!"); say("Great!"); buzz(80); sfx.vip(); }
   else if(combo>1){ bigWord("COMBO x"+combo+"!"); buzz(50); sfx.power(); }
-  else { buzz(30); sfx.serve(); }
+  else { buzz(30); sfx.good(); }
   // earn 5 coins per 1000 points
   const ms=Math.floor(FB.score/1000);
   if(ms>FB.paidMilestones){ changeCoins(5*(ms-FB.paidMilestones)); FB.paidMilestones=ms;
@@ -270,7 +270,7 @@ function attachDrag(el,si){
       ghost.remove(); el.style.opacity="1"; clearHighlight();
       if(target && fits(shape,target.r,target.c)){
         shape.cells.forEach(([dr,dc],k)=>FB.board[(target.r+dr)*8+target.c+dc]=shape.colors[k]);
-        FB.shapes[si]=null; buzz(25); sfx.serve();
+        FB.shapes[si]=null; buzz(25); sfx.good();
         resolveMatches(); afterMove();
       } else { buzz(20); }
     };
