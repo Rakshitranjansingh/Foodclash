@@ -264,6 +264,13 @@
   #tourText{ font-weight:700; color:#6b3d08; min-height:44px; }
   #tourDots{ letter-spacing:4px; margin:10px 0; color:#d96f00; }
   #tourBtns{ display:flex; gap:10px; justify-content:center; }
+  /* Pack 2 (levels 101-200): night-market purple theme */
+  #app.pack2{ background:radial-gradient(120% 60% at 50% 0%,#e6dcff 0%,transparent 60%),
+    linear-gradient(180deg,#c9b8ff,#8f7fe8 55%,#6d5bd0); }
+  #app.pack2 .belt{ background:repeating-linear-gradient(180deg,#3d2b63 0 34px,#2e2050 34px 68px);
+    border-left-color:#7b5ea7; border-right-color:#7b5ea7; }
+  .stateHead.pack2{ box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 4px 14px rgba(60,30,140,.45); }
+  .mapNode.pack2{ box-shadow:0 0 0 3px #6d5bd0,0 4px 0 rgba(0,0,0,.25); }
   #dailyModal{ position:absolute; inset:0; z-index:60; background:rgba(60,25,0,.55);
     display:flex; align-items:center; justify-content:center; padding:20px; }
   #dailyModal.hidden{ display:none; }
@@ -373,7 +380,7 @@
         🔥 5 serves in a row = <b>DOUBLE points</b> until a mistake!<br>
         🎁 Every 10 serves earns a power-up. Finish a level to win a ❤️ back (max 5).<br>
         🏁 Serve <b>15 trays</b> to clear each level. It only gets faster!<br>
-        🇮🇳 10 states × 10 levels = 100 levels — har state ka apna khana!<br>
+        🇮🇳 10 states × 10 levels, phir 🌙 Pack 2 mein wahi states dobara — kul 200 levels! Pack 2 mein 2 trays aayengi.<br>
         👑 <b>VIP tray</b> sunehri hoti hai — tez, lekin <b>3x points + 50 bonus</b>!<br>
         🌋 Combo x10 = <b>FEVER mode</b>, triple points!<br>
         🎯 Roz ka <b>daily target</b> pura karo, 🎁 random coins + life/power-up pao!
@@ -547,15 +554,21 @@ const STATES=[
  {name:"Karnataka",    icon:"🏰", color:"#118ab2", foods:["thatteidli","bennedosa","bisibelebath","mangalorebuns","neerdosa","ragimudde","mysorepak","golibaje","filtercoffee"]},
 ];
 const LEVELS_PER_STATE=10;
-const stateOf = level => STATES[Math.min(STATES.length-1, Math.floor((level-1)/LEVELS_PER_STATE))];
+const packOf = level => level>100 ? 2 : 1;
+const stateOf = level => STATES[Math.floor(((level-1)%100)/LEVELS_PER_STATE)];
 const stateLevel = level => ((level-1)%LEVELS_PER_STATE)+1;   // 1..10 inside the state
 
 const SERVES_PER_LEVEL = 15, MAX_LIVES = 5, START_LIVES = 3;
 
 function levelConfig(level){
-  // All states: single tray, same toughness — only speed rises with level
+  if (packOf(level)===2){
+    // Pack 2 (101-200): states repeat, 2 trays, speed a little slower than pack 1
+    const seconds = Math.max(4.2, 9.8 - (level-101)*0.055); // L101 ~9.8s -> L200 ~4.4s
+    return {slots:6, pool:12, seconds:Math.round(seconds*10)/10, items:1, trays:2};
+  }
+  // Pack 1: single tray, same toughness — only speed rises with level
   const seconds = Math.max(3.5, 9 - (level-1)*0.055); // L1 ~9s -> L100 ~3.6s
-  return {slots:6, pool:12, seconds:Math.round(seconds*10)/10, items:1};
+  return {slots:6, pool:12, seconds:Math.round(seconds*10)/10, items:1, trays:1};
 }
 const $ = id => document.getElementById(id);
 const uiIcon = n => `<img class="uiImg" src="${(window.FOOD_ICONS||{})["ui_"+n]||""}" alt="">`;
@@ -875,8 +888,8 @@ function loop(ts){
       if (t.y>1.0 && !t.dead) trayMissed(t);
     });
     // spawn: keep pressure gentle early, busier later; never flood
-    const maxTrays = 1; // single tray for now, all states
-    const interval = 500;
+    const maxTrays = cfg().trays; // pack1: 1 tray, pack2: 2 trays
+    const interval = maxTrays>1 ? Math.max(1300, cross*500) : 500;
     if (S.running && S.trays.length<maxTrays && now-S.lastSpawn>interval){
       S.lastSpawn=now; spawnTray(now);
     }
@@ -916,7 +929,7 @@ function foodBurst(big=false){
   }
 }
 /* ---------- candy-crush style level map ---------- */
-const MAP_LEVELS=100;
+const MAP_LEVELS=200;
 function renderMap(){
   const pr=loadProgress(), path=$("mapPath"); path.innerHTML="";
   $("homeStars").innerHTML=uiIcon("star")+" "+Object.values(pr.stars).reduce((a,b)=>a+b,0);
@@ -924,15 +937,15 @@ function renderMap(){
   for(let lvl=MAP_LEVELS; lvl>=1; lvl--){           // top = highest, scroll down to start
     if (stateLevel(lvl)===LEVELS_PER_STATE){        // header above each state's top level
       const st=stateOf(lvl), head=document.createElement("div");
-      head.className="stateHead"; head.style.background=`linear-gradient(180deg,${st.color},${st.color}cc)`;
+      head.className="stateHead"+(packOf(lvl)===2?" pack2":""); head.style.background=`linear-gradient(180deg,${st.color},${st.color}cc)`;
       const imgs=st.foods.slice(0,6).map(id=>{ const src=(window.FOOD_ICONS||{})[id];
         return src?`<img class="stateFoodImg" src="${src}" alt="">`:(FOODS.find(f=>f.id===id)?.emo||""); }).join("");
-      head.innerHTML=`${st.icon} ${st.name}<small>Levels ${lvl-LEVELS_PER_STATE+1}–${lvl}</small><div class="stateFoods">${imgs}</div>`;
+      head.innerHTML=`${st.icon} ${st.name}${packOf(lvl)===2?" 🌙 Pack 2":""}<small>Levels ${lvl-LEVELS_PER_STATE+1}–${lvl}</small><div class="stateFoods">${imgs}</div>`;
       path.appendChild(head);
     }
     const done=(pr.stars[lvl]||0)>0, locked=lvl>pr.unlocked, current=lvl===pr.unlocked;
     const b=document.createElement("button");
-    b.className="mapNode"+(done?" done":"")+(locked?" locked":"")+(current?" current":"");
+    b.className="mapNode"+(packOf(lvl)===2?" pack2":"")+(done?" done":"")+(locked?" locked":"")+(current?" current":"");
     const offset=Math.round(Math.sin(lvl*0.9)*105);  // winding path
     b.style.transform=`translateX(${offset}px)`;
     if(!locked && !done) b.style.background=`radial-gradient(circle at 35% 30%,#ffffff88,${stateOf(lvl).color})`;
@@ -1085,7 +1098,7 @@ $("dailyClaimBtn").onclick=()=>{
 /* ---------- first-time tour ---------- */
 const TOUR=[
  {sel:"#homeLogoWrap",title:"🍛 Foodclash mein swagat hai!",text:"Ye khana serve karne wala game hai. Tray aayegi, sahi khana uspar drag karna hai — bas itna sa kaam!"},
- {sel:"#mapScroll",title:"🗺️ 100 Levels, 10 States",text:"Punjab se Karnataka tak — har state ke 10 levels, har jagah ka apna khana. Level tap karke khelo."},
+ {sel:"#mapScroll",title:"🗺️ 200 Levels, 10 States x2",text:"Punjab se Karnataka tak — phir Pack 2 mein wahi states, 2 trays ke saath. Level tap karke khelo."},
  {sel:"#homeBar",title:"⭐ ❤️ 🪙 Tumhari kamai",text:"Stars, hearts aur coins yahan dikhte hain. Level fail = 1 heart gaya, har 15 minute mein 1 heart wapas."},
  {sel:"#dailyCard",title:"🎯 Roz ka Target",text:"Har din ek mission milega. Pura karo aur random coins + life reward pao!"},
  {sel:"#playBtn",title:"▶ Khelna shuru karo",text:"Play dabao, tray par sahi khana drag karo. 15 trays serve = level clear. Galat khana = −5, tray gayi = 1 life gayi. All the best!"},
@@ -1118,9 +1131,9 @@ function clearTrays(){ S.trays.forEach(t=>t.el.remove()); S.trays=[];
 function startLevel(){
   clearTrays(); S.served=0; S.levelMistakes=0; S.levelMissed=0; S.speedBoost=1;
   S.selected=-1; S.slowUntil=S.freezeUntil=S.mercyUntil=0; S.lastSpawn=0;
-  buildCounter(); hud(); show(null);
+  app.classList.toggle("pack2", packOf(S.level)===2); buildCounter(); hud(); show(null);
   const c=cfg();
-  showBanner(`${stateOf(S.level).icon} ${stateOf(S.level).name} Lv${S.level}`,1300);
+  showBanner(`${stateOf(S.level).icon} ${stateOf(S.level).name} Lv${S.level}${packOf(S.level)===2?" 🌙":""}`,1300);
   S.running=true; S.paused=false; startMusic(); S.lastTs=performance.now();
   cancelAnimationFrame(S.raf); S.raf=requestAnimationFrame(loop);
   setTimeout(()=>{ if(S.running && !S.paused && S.trays.length===0) spawnTray(performance.now()); },350);
@@ -1134,10 +1147,18 @@ function levelComplete(){
   $("levelTitle").textContent=`🎉 Level ${S.level} Clear!`;
   $("levelStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
   $("levelStat").innerHTML=`🏆 Score ${S.score} &nbsp;•&nbsp; ❤️ ${S.lives} lives${lifeNote}`;
-  const n=levelConfig(S.level+1);
-  if (stateLevel(S.level)===LEVELS_PER_STATE && S.level<MAP_LEVELS)
-    $("levelTitle").textContent=`🎉 ${stateOf(S.level).name} Complete!`;
-  $("levelNext").innerHTML=`<b>Next: ${stateOf(S.level+1).icon} ${stateOf(S.level+1).name} — Level ${S.level+1}</b><br>${n.pool} foods in menu • ${n.items} item${n.items>1?"s":""} per tray • trays cross in ~${n.seconds}s`;
+  if (S.level>=MAP_LEVELS){
+    $("levelTitle").textContent="🏆 Saare 200 Levels Complete!";
+    $("levelNext").innerHTML="<b>Tum Foodclash champion ho! 🎉</b><br>Home se koi bhi level phir khel sakte ho.";
+    $("nextBtn").style.display="none";
+  } else {
+    $("nextBtn").style.display="";
+    const n=levelConfig(S.level+1);
+    if (stateLevel(S.level)===LEVELS_PER_STATE)
+      $("levelTitle").textContent=`🎉 ${stateOf(S.level).name} Complete!`;
+    if (S.level===100) $("levelTitle").textContent="🌙 Pack 2 Unlock! 2 trays aayengi";
+    $("levelNext").innerHTML=`<b>Next: ${stateOf(S.level+1).icon} ${stateOf(S.level+1).name} — Level ${S.level+1}${packOf(S.level+1)===2?" 🌙":""}</b><br>${n.trays} tray${n.trays>1?"s":""} • trays cross in ~${n.seconds}s`;
+  }
   dailyEvent("level",1); saveHigh(); saveProgress(S.level, stars); show("levelScreen"); hud(); foodBurst(true);
 }
 function gameOver(){
@@ -1159,7 +1180,7 @@ $("nextBtn").onclick=()=>{
   const from=S.level, to=S.level+1;
   show("startScreen"); refreshHigh();
   const path=$("mapPath");
-  const nodeFor=l=>[...path.querySelectorAll(".mapNode")].find(n=>n.textContent.trim().startsWith(l));
+  const nodeFor=l=>[...path.querySelectorAll(".mapNode")].find(n=>parseInt(n.textContent)===l);
   requestAnimationFrame(()=>{
     const a=nodeFor(from), b=nodeFor(to), dot=$("travelDot");
     if(!a||!b){ S.level=to; startLevel(); return; }
@@ -1191,6 +1212,7 @@ $("pauseBtn").onclick=()=>{ if(!S || !S.running) return; S.paused=true;
 $("resumeBtn").onclick=()=>{ S.paused=false; S.lastTs=performance.now(); show(null); };
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && S && S.running && !S.paused) $("pauseBtn").click(); });
 function refreshHigh(){
+  app.classList.remove("pack2");
   const high=+(localStorage.getItem("foodclashHigh")||0), pr=loadProgress();
   $("highStart").innerHTML = uiIcon("trophy")+" "+high; renderMap(); renderDaily(); renderHearts(); renderCoins(); maybeTour();
   $("playBtn").textContent = pr.unlocked>1 ? `▶ Level ${Math.min(pr.unlocked,MAP_LEVELS)}` : "▶ Play";
