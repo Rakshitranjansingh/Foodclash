@@ -166,7 +166,7 @@ function renderFB(){
           t.innerHTML=`<img src="${(window.FOOD_ICONS||{})[COLORS[col].food]||""}" alt="">`; }
         g.appendChild(t);
       });
-      g.style.width=(maxC*34)+"px";
+      g.style.width=(maxC*41)+"px";
       box.appendChild(g);
       attachDrag(g,si);
     }
@@ -336,10 +336,10 @@ css.textContent=`
 .fbCell.fbGhostOk{outline:3px solid #7CFC00;outline-offset:-3px}
 .fbCell.fbGhostBad{outline:3px solid #ff4040;outline-offset:-3px}
 #fbTray{display:flex;gap:8px;width:min(94vw,400px);margin-top:12px}
-.fbShapeBox{flex:1;height:118px;box-sizing:border-box;background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.35);
+.fbShapeBox{flex:1;height:130px;box-sizing:border-box;background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.35);
  border-radius:14px;display:flex;align-items:center;justify-content:center}
 .fbShape{display:grid;gap:2px;cursor:grab;touch-action:none}
-.fbTile{width:34px;height:34px;flex:none;border-radius:7px;display:flex;align-items:center;justify-content:center;
+.fbTile{width:39px;height:39px;flex:none;border-radius:7px;display:flex;align-items:center;justify-content:center;
  box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
 .fbTile.empty{background:transparent;box-shadow:none}
 .fbTile img{width:84%;height:84%;object-fit:cover;border-radius:5px;pointer-events:none}
