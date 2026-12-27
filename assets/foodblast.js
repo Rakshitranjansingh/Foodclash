@@ -220,27 +220,56 @@ function afterMove(){
 }
 
 /* ---------- drag & drop ---------- */
+function boardMetrics(){
+  const board=$("fbBoard"), rect=board.getBoundingClientRect();
+  const first=board.children[0].getBoundingClientRect();
+  const second=board.children[1].getBoundingClientRect();
+  return {rect, cell:first.width, pitch:second.left-first.left, originX:first.left, originY:first.top};
+}
 function attachDrag(el,si){
   el.addEventListener("pointerdown",e=>{
     if(FB.over||tool) return;
     e.preventDefault();
     const shape=FB.shapes[si]; if(!shape) return;
+    const m=boardMetrics();
+    const maxC=Math.max(...shape.cells.map(c=>c[1]))+1;
+    const maxR=Math.max(...shape.cells.map(c=>c[0]))+1;
     const ghost=el.cloneNode(true); ghost.className="fbGhost";
-    ghost.style.width=el.offsetWidth+"px";
+    ghost.style.width=(maxC*m.pitch-3)+"px";
+    ghost.querySelectorAll(".fbTile").forEach(t=>{
+      t.style.width=(m.cell)+"px"; t.style.height=(m.cell)+"px"; });
     document.body.appendChild(ghost);
     el.style.opacity="0.25";
+    let target=null;
     const move=ev=>{
-      ghost.style.left=(ev.clientX-ghost.offsetWidth/2)+"px";
-      ghost.style.top=(ev.clientY-ghost.offsetHeight-30)+"px";
-      highlight(shape,ev);
+      const gw=maxC*m.pitch-3, gh=maxR*m.pitch-3;
+      const gl=ev.clientX-gw/2, gt=ev.clientY-gh-46;
+      ghost.style.left=gl+"px"; ghost.style.top=gt+"px";
+      const mm=boardMetrics();
+      const c=Math.round((gl-mm.originX)/mm.pitch);
+      const r=Math.round((gt-mm.originY)/mm.pitch);
+      target=(r>=-2&&r<8&&c>=-2&&c<8)?{r,c}:null;
+      clearHighlight();
+      if(target){
+        const ok=fits(shape,target.r,target.c);
+        shape.cells.forEach(([dr,dc])=>{
+          const rr=target.r+dr, cc=target.c+dc;
+          if(rr>=0&&rr<8&&cc>=0&&cc<8){
+            const cell=$("fbBoard").children[rr*8+cc];
+            if(cell) cell.classList.add(ok?"fbGhostOk":"fbGhostBad");
+          }
+        });
+        // snap ghost exactly onto the highlighted cells
+        ghost.style.left=(mm.originX+target.c*mm.pitch)+"px";
+        ghost.style.top=(mm.originY+target.r*mm.pitch)+"px";
+      }
     };
     const up=ev=>{
       document.removeEventListener("pointermove",move);
       document.removeEventListener("pointerup",up);
       ghost.remove(); el.style.opacity="1"; clearHighlight();
-      const cell=cellAt(ev);
-      if(cell && fits(shape,cell.r,cell.c)){
-        shape.cells.forEach(([dr,dc],k)=>FB.board[(cell.r+dr)*8+cell.c+dc]=shape.colors[k]);
+      if(target && fits(shape,target.r,target.c)){
+        shape.cells.forEach(([dr,dc],k)=>FB.board[(target.r+dr)*8+target.c+dc]=shape.colors[k]);
         FB.shapes[si]=null; buzz(25); sfx.serve();
         resolveMatches(); afterMove();
       } else { buzz(20); }
@@ -248,24 +277,6 @@ function attachDrag(el,si){
     document.addEventListener("pointermove",move);
     document.addEventListener("pointerup",up);
     move(e);
-  });
-}
-function cellAt(ev){
-  const rect=$("fbBoard").getBoundingClientRect();
-  const x=ev.clientX-rect.left, y=ev.clientY-rect.top-30;
-  if(x<0||y<0||x>=rect.width||y>=rect.height) return null;
-  return {r:Math.floor(y/rect.height*8), c:Math.floor(x/rect.width*8)};
-}
-function highlight(shape,ev){
-  clearHighlight();
-  const cell=cellAt(ev); if(!cell) return;
-  const ok=fits(shape,cell.r,cell.c);
-  shape.cells.forEach(([dr,dc])=>{
-    const r=cell.r+dr,c=cell.c+dc;
-    if(r>=0&&r<8&&c>=0&&c<8){
-      const el=$("fbBoard").children[r*8+c];
-      if(el) el.classList.add(ok?"fbGhostOk":"fbGhostBad");
-    }
   });
 }
 function clearHighlight(){
