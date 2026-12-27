@@ -499,11 +499,9 @@ const stateLevel = level => ((level-1)%LEVELS_PER_STATE)+1;   // 1..10 inside th
 const SERVES_PER_LEVEL = 15, MAX_LIVES = 5, START_LIVES = 3;
 
 function levelConfig(level){
-  if (level <= 10) return {slots:5,  pool:10, seconds:8, items:1};
-  if (level <= 20) return {slots:6,  pool:13, seconds:7, items:1};
-  if (level <= 40) return {slots:7,  pool:16, seconds:6, items:2};
-  if (level <= 70) return {slots:8,  pool:20, seconds:5, items:2};
-  return               {slots:10, pool:25, seconds:4, items:3};
+  // All states: single tray, same toughness — only speed rises with level
+  const seconds = Math.max(3.5, 9 - (level-1)*0.055); // L1 ~9s -> L100 ~3.6s
+  return {slots:6, pool:12, seconds:Math.round(seconds*10)/10, items:1};
 }
 const $ = id => document.getElementById(id);
 const uiIcon = n => `<img class="uiImg" src="${(window.FOOD_ICONS||{})["ui_"+n]||""}" alt="">`;
@@ -823,8 +821,8 @@ function loop(ts){
       if (t.y>1.0 && !t.dead) trayMissed(t);
     });
     // spawn: keep pressure gentle early, busier later; never flood
-    const maxTrays = S.level<=10?3 : S.level<=40?4 : 5;
-    const interval = Math.max(1700, cross*1000/maxTrays);
+    const maxTrays = 1; // single tray for now, all states
+    const interval = 500;
     if (S.running && S.trays.length<maxTrays && now-S.lastSpawn>interval){
       S.lastSpawn=now; spawnTray(now);
     }
