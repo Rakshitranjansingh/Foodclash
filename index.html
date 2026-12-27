@@ -635,7 +635,7 @@ $("muteBtn").onclick = e => { muted=!muted; localStorage.setItem("foodclashMuted
 
 /* ---------- HUD ---------- */
 function hud(){
-  $("levelPill").textContent = `${stateOf(S.level).icon} ${stateOf(S.level).name} Lv${S.level}`;
+  $("levelPill").textContent = `⭐ Level ${S.level}`;
   $("scorePill").innerHTML = uiIcon("trophy") + " " + S.score;
   const hot = S.combo >= 5;
   $("comboPill").innerHTML = uiIcon("flame") + " x" + S.combo + (hot ? " 2x!" : "");
