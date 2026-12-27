@@ -251,6 +251,19 @@
   #refreshBtn img{ width:26px; height:26px; border-radius:50%; display:block; }
   #counterTitle{ text-align:center; }
   #dailyCard img{ width:40px; height:40px; border-radius:50%; }
+  #tour{ position:absolute; inset:0; z-index:80; background:rgba(50,20,0,.45); }
+  #tour.hidden{ display:none; }
+  #tourRing{ position:absolute; border:4px solid #fff; border-radius:18px;
+    box-shadow:0 0 0 4px #e63946,0 0 24px rgba(255,255,255,.8); pointer-events:none;
+    transition:all .35s; }
+  #tourCard{ position:absolute; left:50%; transform:translateX(-50%); bottom:96px;
+    width:min(92vw,360px); background:linear-gradient(180deg,#fff8ea,#ffe9c4);
+    border:4px solid #f0a840; border-radius:22px; padding:18px; text-align:center;
+    box-shadow:0 14px 40px rgba(90,40,0,.5); }
+  #tourCard h3{ font-size:21px; margin-bottom:6px; }
+  #tourText{ font-weight:700; color:#6b3d08; min-height:44px; }
+  #tourDots{ letter-spacing:4px; margin:10px 0; color:#d96f00; }
+  #tourBtns{ display:flex; gap:10px; justify-content:center; }
   #dailyModal{ position:absolute; inset:0; z-index:60; background:rgba(60,25,0,.55);
     display:flex; align-items:center; justify-content:center; padding:20px; }
   #dailyModal.hidden{ display:none; }
@@ -324,6 +337,18 @@
     <button id="playBtn">▶ Play</button>
   </div>
 
+  <!-- First-time tour -->
+  <div id="tour" class="hidden">
+    <div id="tourRing"></div>
+    <div id="tourCard">
+      <h3 id="tourTitle"></h3><div id="tourText"></div><div id="tourDots"></div>
+      <div id="tourBtns">
+        <button class="ghostBtn" id="tourSkip">Skip</button>
+        <button class="bigBtn" id="tourNext">Next ▶</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Daily target -->
   <div id="dailyModal" class="hidden">
     <div id="dailyBox">
@@ -354,6 +379,7 @@
         🎯 Roz ka <b>daily target</b> pura karo, 🎁 random coins + life/power-up pao!
       </div>
       <button class="bigBtn" id="rulesCloseBtn">Got it! ▶</button>
+      <button class="ghostBtn" id="tourReplayBtn">🎓 Tour phir se dekho</button>
     </div>
   </div>
 
@@ -1054,6 +1080,34 @@ $("dailyClaimBtn").onclick=()=>{
   renderDaily(); renderCoins(); renderHearts(); hud();
 };
 
+
+/* ---------- first-time tour ---------- */
+const TOUR=[
+ {sel:"#homeLogoWrap",title:"🍛 Foodclash mein swagat hai!",text:"Ye khana serve karne wala game hai. Tray aayegi, sahi khana uspar drag karna hai — bas itna sa kaam!"},
+ {sel:"#mapScroll",title:"🗺️ 100 Levels, 10 States",text:"Punjab se Karnataka tak — har state ke 10 levels, har jagah ka apna khana. Level tap karke khelo."},
+ {sel:"#homeBar",title:"⭐ ❤️ 🪙 Tumhari kamai",text:"Stars, hearts aur coins yahan dikhte hain. Level fail = 1 heart gaya, har 15 minute mein 1 heart wapas."},
+ {sel:"#dailyCard",title:"🎯 Roz ka Target",text:"Har din ek mission milega. Pura karo aur random coins + life reward pao!"},
+ {sel:"#playBtn",title:"▶ Khelna shuru karo",text:"Play dabao, tray par sahi khana drag karo. 15 trays serve = level clear. Galat khana = −5, tray gayi = 1 life gayi. All the best!"},
+];
+let tourStep=0;
+function showTourStep(){
+  const s=TOUR[tourStep], el=document.querySelector(s.sel), app=$("app"), ring=$("tourRing");
+  $("tourTitle").textContent=s.title; $("tourText").textContent=s.text;
+  $("tourDots").textContent=TOUR.map((_,i)=>i===tourStep?"●":"○").join("");
+  $("tourNext").textContent=tourStep===TOUR.length-1?"Khelo! 🎮":"Next ▶";
+  if(el){ const a=app.getBoundingClientRect(), r=el.getBoundingClientRect();
+    ring.style.left=(r.left-a.left-6)+"px"; ring.style.top=(r.top-a.top-6)+"px";
+    ring.style.width=(r.width+12)+"px"; ring.style.height=(r.height+12)+"px"; ring.style.display="block";
+  } else ring.style.display="none";
+}
+function endTour(){ $("tour").classList.add("hidden");
+  try{ localStorage.setItem("foodclashTourDone","1"); }catch(e){} }
+$("tourNext").onclick=()=>{ tourStep++; tourStep>=TOUR.length?endTour():showTourStep(); };
+$("tourSkip").onclick=endTour;
+$("tourReplayBtn").onclick=()=>{ $("rulesModal").classList.add("hidden"); tourStep=0; $("tour").classList.remove("hidden"); setTimeout(showTourStep,60); };
+function maybeTour(){ try{ if(localStorage.getItem("foodclashTourDone")) return; }catch(e){}
+  tourStep=0; $("tour").classList.remove("hidden"); setTimeout(showTourStep,60); }
+
 /* ---------- flow ---------- */
 function show(id){ ["startScreen","pauseScreen","levelScreen","overScreen"]
   .forEach(s=>$(s).classList.toggle("hidden", s!==id)); }
@@ -1136,7 +1190,7 @@ $("resumeBtn").onclick=()=>{ S.paused=false; S.lastTs=performance.now(); show(nu
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && S && S.running && !S.paused) $("pauseBtn").click(); });
 function refreshHigh(){
   const high=+(localStorage.getItem("foodclashHigh")||0), pr=loadProgress();
-  $("highStart").innerHTML = uiIcon("trophy")+" "+high; renderMap(); renderDaily(); renderHearts(); renderCoins();
+  $("highStart").innerHTML = uiIcon("trophy")+" "+high; renderMap(); renderDaily(); renderHearts(); renderCoins(); maybeTour();
   $("playBtn").textContent = pr.unlocked>1 ? `▶ Level ${Math.min(pr.unlocked,MAP_LEVELS)}` : "▶ Play";
 }
 $("refreshBtn").innerHTML=uiIcon("refresh");
