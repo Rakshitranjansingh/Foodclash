@@ -338,7 +338,7 @@ css.textContent=`
 #fbTray{display:flex;gap:8px;width:min(94vw,400px);margin-top:12px}
 .fbShapeBox{flex:1;height:130px;box-sizing:border-box;background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.35);
  border-radius:14px;display:flex;align-items:center;justify-content:center}
-.fbShape{display:grid;gap:2px;cursor:grab;touch-action:none}
+.fbShape{display:grid;gap:2px;cursor:grab;touch-action:none;min-height:121px;align-content:center;justify-content:center}
 .fbTile{width:39px;height:39px;flex:none;border-radius:7px;display:flex;align-items:center;justify-content:center;
  box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
 .fbTile.empty{background:transparent;box-shadow:none}
