@@ -1,0 +1,25 @@
+{
+  "name": "Foodclash \u2014 Serve the Tray!",
+  "short_name": "Foodclash",
+  "description": "Fast mobile food-matching game. Drag the right food onto moving trays!",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffb35c",
+  "theme_color": "#ff8a00",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
