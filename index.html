@@ -359,13 +359,13 @@
   <!-- Daily target -->
   <div id="dailyModal" class="hidden">
     <div id="dailyBox">
-      <h2>🎯 Aaj ka Target</h2>
+      <h2>🎯 Today's Target</h2>
       <div id="dailyMission"></div>
       <div id="dailyBarWrap"><div id="dailyBar"></div></div>
       <div id="dailyProg"></div>
       <div id="dailyReward">🎁 Reward: 🪙 random coins + ❤️ life / power-up</div>
       <button class="bigBtn" id="dailyClaimBtn">Claim Reward 🎁</button>
-      <button class="ghostBtn" id="dailyCloseBtn">Band karo</button>
+      <button class="ghostBtn" id="dailyCloseBtn">Close</button>
     </div>
   </div>
 
@@ -380,13 +380,13 @@
         🔥 5 serves in a row = <b>DOUBLE points</b> until a mistake!<br>
         🎁 Every 10 serves earns a power-up. Finish a level to win a ❤️ back (max 5).<br>
         🏁 Serve <b>15 trays</b> to clear each level. It only gets faster!<br>
-        🇮🇳 10 states × 10 levels, phir 🌙 Pack 2 mein wahi states dobara — kul 200 levels! Pack 2 mein 2 trays aayengi.<br>
-        👑 <b>VIP tray</b> sunehri hoti hai — tez, lekin <b>3x points + 50 bonus</b>!<br>
+        🇮🇳 10 states × 10 levels, then 🌙 Pack 2 repeats the same states — 200 levels in total! Pack 2 has 2 trays at once.<br>
+        👑 <b>VIP trays</b> are golden — faster, but worth <b>3x points + 50 bonus</b>!<br>
         🌋 Combo x10 = <b>FEVER mode</b>, triple points!<br>
-        🎯 Roz ka <b>daily target</b> pura karo, 🎁 random coins + life/power-up pao!
+        🎯 Complete the <b>daily target</b> to win 🎁 random coins + a life/power-up!
       </div>
       <button class="bigBtn" id="rulesCloseBtn">Got it! ▶</button>
-      <button class="ghostBtn" id="tourReplayBtn">🎓 Tour phir se dekho</button>
+      <button class="ghostBtn" id="tourReplayBtn">🎓 Replay the tour</button>
     </div>
   </div>
 
@@ -762,7 +762,7 @@ function serve(slotIdx, tray){
     floater(r.left-ar.left+10, r.top-ar.top-6, "+"+pts, "#2a9d3a"); sfx.good();
     refillSlot(slotIdx);
     if (S.combo===5){ foodBurst(false); showBanner("🔥 COMBO x5<small>Double points until a mistake!</small>"); }
-    if (S.combo===10){ foodBurst(true); showBanner("🌋 FEVER MODE!<small>Triple points — combo mat todo!</small>"); sfx.fever(); }
+    if (S.combo===10){ foodBurst(true); showBanner("🌋 FEVER MODE!<small>Triple points — don't break the combo!</small>"); sfx.fever(); }
     dailyEvent("combo", S.combo);
     checkLifeMilestone();
     if (tray.needs.every(n=>n.done)) trayServed(tray);
@@ -1018,16 +1018,16 @@ function renderHearts(){
 setInterval(()=>{ if(!$("startScreen").classList.contains("hidden")) renderHearts(); },1000);
 function canPlay(){
   if (loadHearts().count>0) return true;
-  showBanner("💔 Hearts khatam!<small>Har 15 minute mein 1 heart refill hota hai</small>",2600);
+  showBanner("💔 Out of hearts!<small>1 heart refills every 15 minutes</small>",2600);
   renderHearts(); return false;
 }
 /* ---------- daily challenge + reward chest ---------- */
 const DAILY_MISSIONS=[
- {key:"serve", target:30, label:"Aaj 30 trays serve karo"},
- {key:"vip",   target:3,  label:"Aaj 3 VIP trays serve karo"},
- {key:"level", target:2,  label:"Aaj 2 levels clear karo"},
- {key:"combo", target:10, label:"Aaj FEVER mode (combo x10) lao"},
- {key:"serve", target:50, label:"Aaj 50 trays serve karo"},
+ {key:"serve", target:30, label:"Serve 30 trays today"},
+ {key:"vip",   target:3,  label:"Serve 3 VIP trays today"},
+ {key:"level", target:2,  label:"Clear 2 levels today"},
+ {key:"combo", target:10, label:"Reach FEVER mode today (combo x10)"},
+ {key:"serve", target:50, label:"Serve 50 trays today"},
 ];
 function todayKey(){ const d=new Date();
   return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -1045,7 +1045,7 @@ function dailyEvent(key, amount){
   if (d.claimed || m.key!==key) return;
   d.progress = key==="combo" ? Math.max(d.progress,amount) : d.progress+amount;
   localStorage.setItem("foodclashDaily", JSON.stringify(d));
-  if (d.progress>=m.target) showBanner("🎁 Daily challenge complete!<small>Home par chest claim karo</small>",2200);
+  if (d.progress>=m.target) showBanner("🎁 Daily target complete!<small>Claim your reward on the home screen</small>",2200);
   renderDaily();
 }
 function renderDaily(){
@@ -1062,10 +1062,10 @@ function openDaily(){
   const pct=Math.min(100,Math.round(d.progress/m.target*100));
   $("dailyBar").style.width=pct+"%";
   $("dailyProg").textContent=d.claimed?"✅ Complete — kal naya target aayega":
-    Math.min(d.progress,m.target)+" / "+m.target+" ho gaya ("+pct+"%)";
+    Math.min(d.progress,m.target)+" / "+m.target+" done ("+pct+"%)";
   const btn=$("dailyClaimBtn");
   btn.disabled=d.claimed||d.progress<m.target;
-  btn.textContent=d.claimed?"Reward mil gaya ✅":(d.progress>=m.target?"Claim Reward 🎁":"Target pura karo pehle 🎯");
+  btn.textContent=d.claimed?"Reward claimed ✅":(d.progress>=m.target?"Claim Reward 🎁":"Finish the target first 🎯");
   $("dailyModal").classList.remove("hidden");
 }
 $("dailyCard").onclick=openDaily;
@@ -1082,7 +1082,7 @@ $("dailyClaimBtn").onclick=()=>{
   if (Math.random()<0.5){ // +1 heart (attempt life)
     pr.hearts=pr.hearts||{count:MAX_HEARTS,since:Date.now()};
     if (pr.hearts.count<MAX_HEARTS){ pr.hearts.count++; lifeTxt="❤️ +1 heart"; }
-    else { pr.coins+=50; lifeTxt="🪙 +50 extra (hearts full the)"; }
+    else { pr.coins+=50; lifeTxt="🪙 +50 extra (hearts were full)"; }
   } else { pr.powers.life++; lifeTxt="💖 +1 extra-life power-up"; }
   const pw=["slow","freeze","auto"][Math.floor(Math.random()*3)]; pr.powers[pw]++;
   const pwTxt={slow:"🐢 Slow +1",freeze:"🧊 Freeze +1",auto:"🤖 Auto-serve +1"}[pw];
@@ -1097,18 +1097,18 @@ $("dailyClaimBtn").onclick=()=>{
 
 /* ---------- first-time tour ---------- */
 const TOUR=[
- {sel:"#homeLogoWrap",title:"🍛 Foodclash mein swagat hai!",text:"Ye khana serve karne wala game hai. Tray aayegi, sahi khana uspar drag karna hai — bas itna sa kaam!"},
- {sel:"#mapScroll",title:"🗺️ 200 Levels, 10 States x2",text:"Punjab se Karnataka tak — phir Pack 2 mein wahi states, 2 trays ke saath. Level tap karke khelo."},
- {sel:"#homeBar",title:"⭐ ❤️ 🪙 Tumhari kamai",text:"Stars, hearts aur coins yahan dikhte hain. Level fail = 1 heart gaya, har 15 minute mein 1 heart wapas."},
- {sel:"#dailyCard",title:"🎯 Roz ka Target",text:"Har din ek mission milega. Pura karo aur random coins + life reward pao!"},
- {sel:"#playBtn",title:"▶ Khelna shuru karo",text:"Play dabao, tray par sahi khana drag karo. 15 trays serve = level clear. Galat khana = −5, tray gayi = 1 life gayi. All the best!"},
+ {sel:"#homeLogoWrap",title:"🍛 Welcome to Foodclash!",text:"Trays roll in hungry. Drag the right food onto each tray — that's the whole game!"},
+ {sel:"#mapScroll",title:"🗺️ 200 Levels, 10 States x2",text:"Punjab to Karnataka — then Pack 2 repeats the states with 2 trays at once. Tap a level to play."},
+ {sel:"#homeBar",title:"⭐ ❤️ 🪙 Your rewards",text:"Stars, hearts and coins live here. Failing a level costs 1 heart; 1 heart refills every 15 minutes."},
+ {sel:"#dailyCard",title:"🎯 Daily Target",text:"A new mission every day. Complete it for random coins + a life reward!"},
+ {sel:"#playBtn",title:"▶ Start playing",text:"Tap Play and drag the right food onto each tray. Serve 15 trays to clear a level. Wrong food = −5, missed tray = lose 1 life. Good luck!"},
 ];
 let tourStep=0;
 function showTourStep(){
   const s=TOUR[tourStep], el=document.querySelector(s.sel), app=$("app"), ring=$("tourRing");
   $("tourTitle").textContent=s.title; $("tourText").textContent=s.text;
   $("tourDots").textContent=TOUR.map((_,i)=>i===tourStep?"●":"○").join("");
-  $("tourNext").textContent=tourStep===TOUR.length-1?"Khelo! 🎮":"Next ▶";
+  $("tourNext").textContent=tourStep===TOUR.length-1?"Play! 🎮":"Next ▶";
   if(el){ const a=app.getBoundingClientRect(), r=el.getBoundingClientRect();
     ring.style.left=(r.left-a.left-6)+"px"; ring.style.top=(r.top-a.top-6)+"px";
     ring.style.width=(r.width+12)+"px"; ring.style.height=(r.height+12)+"px"; ring.style.display="block";
@@ -1148,15 +1148,15 @@ function levelComplete(){
   $("levelStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
   $("levelStat").innerHTML=`🏆 Score ${S.score} &nbsp;•&nbsp; ❤️ ${S.lives} lives${lifeNote}`;
   if (S.level>=MAP_LEVELS){
-    $("levelTitle").textContent="🏆 Saare 200 Levels Complete!";
-    $("levelNext").innerHTML="<b>Tum Foodclash champion ho! 🎉</b><br>Home se koi bhi level phir khel sakte ho.";
+    $("levelTitle").textContent="🏆 All 200 Levels Complete!";
+    $("levelNext").innerHTML="<b>You are the Foodclash champion! 🎉</b><br>Replay any level from the home screen.";
     $("nextBtn").style.display="none";
   } else {
     $("nextBtn").style.display="";
     const n=levelConfig(S.level+1);
     if (stateLevel(S.level)===LEVELS_PER_STATE)
       $("levelTitle").textContent=`🎉 ${stateOf(S.level).name} Complete!`;
-    if (S.level===100) $("levelTitle").textContent="🌙 Pack 2 Unlock! 2 trays aayengi";
+    if (S.level===100) $("levelTitle").textContent="🌙 Pack 2 Unlocked! 2 trays at once";
     $("levelNext").innerHTML=`<b>Next: ${stateOf(S.level+1).icon} ${stateOf(S.level+1).name} — Level ${S.level+1}${packOf(S.level+1)===2?" 🌙":""}</b><br>${n.trays} tray${n.trays>1?"s":""} • trays cross in ~${n.seconds}s`;
   }
   dailyEvent("level",1); saveHigh(); saveProgress(S.level, stars); show("levelScreen"); hud(); foodBurst(true);
@@ -1165,7 +1165,7 @@ function gameOver(){
   spendHeart();
   S.running=false; cancelAnimationFrame(S.raf); sfx.over();
   const high=saveHigh();
-  $("overStat").innerHTML=`⭐ Reached Level ${S.level}<br>🏆 Score ${S.score} • 🍽️ ${S.servedTotal} trays served<br>💔 1 heart gaya — bache ${loadHearts().count}/${MAX_HEARTS} hearts`;
+  $("overStat").innerHTML=`⭐ Reached Level ${S.level}<br>🏆 Score ${S.score} • 🍽️ ${S.servedTotal} trays served<br>💔 1 heart lost — ${loadHearts().count}/${MAX_HEARTS} hearts left`;
   $("overHigh").textContent = (S.score>=high && S.score>0) ? "🏅 New high score!" : `🏅 High score: ${high}`;
   show("overScreen");
 }
