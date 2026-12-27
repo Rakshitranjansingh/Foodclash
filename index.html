@@ -1078,13 +1078,13 @@ $("dailyClaimBtn").onclick=()=>{
   if (d.claimed||d.progress<m.target) return;
   d.claimed=true; localStorage.setItem("foodclashDaily", JSON.stringify(d));
   const pr=loadProgress(); pr.powers=Object.assign({slow:0,freeze:0,auto:0,life:0},pr.powers);
-  const coins=[50,50,100,100,150,200,300][Math.floor(Math.random()*7)];
+  const coins=[20,25,30,30,35,40,50][Math.floor(Math.random()*7)];
   pr.coins=(pr.coins||0)+coins;
   let lifeTxt;
   if (Math.random()<0.5){ // +1 heart (attempt life)
     pr.hearts=pr.hearts||{count:MAX_HEARTS,since:Date.now()};
     if (pr.hearts.count<MAX_HEARTS){ pr.hearts.count++; lifeTxt="❤️ +1 heart"; }
-    else { pr.coins+=50; lifeTxt="🪙 +50 extra (hearts were full)"; }
+    else { pr.coins+=10; lifeTxt="🪙 +10 extra (hearts were full)"; }
   } else { pr.powers.life++; lifeTxt="💖 +1 extra-life power-up"; }
   const pw=["slow","freeze","auto"][Math.floor(Math.random()*3)]; pr.powers[pw]++;
   const pwTxt={slow:"🐢 Slow +1",freeze:"🧊 Freeze +1",auto:"🤖 Auto-serve +1"}[pw];
