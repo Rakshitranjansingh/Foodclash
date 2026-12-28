@@ -166,7 +166,8 @@ function renderFB(){
           t.innerHTML=`<img src="${(window.FOOD_ICONS||{})[COLORS[col].food]||""}" alt="">`; }
         g.appendChild(t);
       });
-      g.style.width=(maxC*41)+"px";
+      g.style.gridTemplateRows=`repeat(${maxR},var(--fbCell))`;
+      g.style.gridTemplateColumns=`repeat(${maxC},var(--fbCell))`;
       box.appendChild(g);
       attachDrag(g,si);
     }
@@ -328,18 +329,19 @@ css.textContent=`
 #fbTitle{font-size:26px;font-weight:900;letter-spacing:.5px}
 .fbPill{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35);border-radius:99px;
  padding:4px 12px;font-weight:900;font-size:14px}
-#fbBoard{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(94vw,400px);aspect-ratio:1;
+#fbScreen{--fbCell:calc((min(94vw,400px) - 39px)/8)}
+#fbBoard{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:3px;width:min(94vw,400px);height:min(94vw,400px);aspect-ratio:1;flex:none;align-self:center;box-sizing:border-box;
  background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.35);border-radius:16px;padding:6px;margin-top:10px}
-.fbCell{border-radius:7px;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center}
+.fbCell{border-radius:7px;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-height:0;min-width:0}
 .fbCell.filled{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
 .fbCell img{width:82%;height:82%;object-fit:cover;border-radius:6px;pointer-events:none}
 .fbCell.fbGhostOk{outline:3px solid #7CFC00;outline-offset:-3px}
 .fbCell.fbGhostBad{outline:3px solid #ff4040;outline-offset:-3px}
-#fbTray{display:flex;gap:8px;width:min(94vw,400px);margin-top:12px}
-.fbShapeBox{flex:1;height:130px;box-sizing:border-box;background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.35);
+#fbTray{display:flex;gap:8px;width:min(94vw,400px);margin-top:12px;flex:none}
+.fbShapeBox{flex:1;height:calc(var(--fbCell)*3 + 16px);box-sizing:border-box;background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.35);
  border-radius:14px;display:flex;align-items:center;justify-content:center}
-.fbShape{display:grid;gap:2px;cursor:grab;touch-action:none;min-height:121px;align-content:center;justify-content:center}
-.fbTile{width:39px;height:39px;flex:none;border-radius:7px;display:flex;align-items:center;justify-content:center;
+.fbShape{display:grid;gap:3px;cursor:grab;touch-action:none;align-content:center;justify-content:center}
+.fbTile{width:var(--fbCell);height:var(--fbCell);flex:none;border-radius:7px;display:flex;align-items:center;justify-content:center;
  box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
 .fbTile.empty{background:transparent;box-shadow:none}
 .fbTile img{width:84%;height:84%;object-fit:cover;border-radius:5px;pointer-events:none}
