@@ -237,6 +237,8 @@ function attachDrag(el,si){
     const maxR=Math.max(...shape.cells.map(c=>c[0]))+1;
     const ghost=el.cloneNode(true); ghost.className="fbGhost";
     ghost.style.width=(maxC*m.pitch-3)+"px";
+    ghost.style.gridTemplateColumns=`repeat(${maxC},${m.pitch-3}px)`;
+    ghost.style.gridTemplateRows=`repeat(${maxR},${m.pitch-3}px)`;
     ghost.querySelectorAll(".fbTile").forEach(t=>{
       t.style.width=(m.cell)+"px"; t.style.height=(m.cell)+"px"; });
     document.body.appendChild(ghost);
